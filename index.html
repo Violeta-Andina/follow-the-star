@@ -60,6 +60,9 @@ h1{position:absolute;left:0;right:0;top:38%;margin:0;padding:0 16px;font:clamp(2
 #letter h2{margin:0;padding:20px 22px 12px;font:clamp(14px,3.6vw,20px)/1.5 "Press Start 2P",monospace;color:#a3241f;border-bottom:3px dashed #d9b98a;overflow-wrap:anywhere}
 #l-text{margin:0;padding:16px 22px;overflow-y:auto;white-space:pre-line;overflow-wrap:anywhere;font-size:24px;line-height:1.3;flex:1}
 #letter .row{padding:12px 22px 18px;justify-content:flex-end}
+/* on small screens the whole letter fits when it can; a soft shadow shows there is more to scroll */
+#l-text{background:linear-gradient(#fbf3df 30%,#fbf3df00) 0 0/100% 40px no-repeat local,linear-gradient(#fbf3df00,#fbf3df 70%) 0 100%/100% 40px no-repeat local,linear-gradient(#b98a5a88,#b98a5a00) 0 0/100% 12px no-repeat scroll,linear-gradient(#b98a5a00,#b98a5a99) 0 100%/100% 14px no-repeat scroll}
+@media (max-width:520px){#letter{max-height:92dvh}#letter h2{padding:14px 18px 10px}#l-text{font-size:21px;line-height:1.22;padding:12px 18px}#letter .row{padding:8px 18px 12px}}
 #letter button:focus-visible{outline-color:#1f5a40}
 </style>
 <style>
@@ -158,8 +161,21 @@ h1{position:absolute;left:0;right:0;top:38%;margin:0;padding:0 16px;font:clamp(2
 /* One letter per stocking, left to right. "para" is the name shown on the letter; "otros" lists
    other ways that person may type it. Accents and capitals don't matter. */
 const CARTAS=[
-  {para:'Michi',otros:[],es:'Esta es una carta de ejemplo.\n\nAquí irá el texto que escribas para cada persona.',en:'This is a sample letter.\n\nThe words you write for each person will go here.'},
-  null,null,null,null
+  {para:'Gise',otros:['Gi','Gigi','Gisela'],
+   es:'¡Feliz Navidad, Gise!\n\nSeguiste la estrella por todo el bosque y te trajo hasta aquí, justo donde quería que llegaras.\n\nOjalá esta noche esté llena de risas, de comida rica y de abrazos largos. Y que el año nuevo te trate con el mismo cariño que tú repartes.\n\nGracias por ser parte de mi vida.\n\nCon mucho cariño,\nMichi',
+   en:'Merry Christmas, Gise!\n\nYou followed the star all the way through the forest and it led you here, right where I hoped you would arrive.\n\nMay tonight be full of laughter, good food and long hugs. And may the new year be as kind to you as you are to others.\n\nThank you for being part of my life.\n\nWith lots of love,\nMichi'},
+  {para:'Rodri',otros:['Ro','Rodrigo'],
+   es:'¡Feliz Navidad, Rodri!\n\nCruzaste la nieve, tocaste la puerta y aquí hay un lugar junto al fuego guardado para ti.\n\nTe deseo una noche tranquila, buena música y gente querida cerca. Que el año que viene te traiga aventuras nuevas y muchas razones para celebrar.\n\nGracias por tu amistad.\n\nUn abrazo enorme,\nMichi',
+   en:'Merry Christmas, Rodri!\n\nYou crossed the snow and knocked on the door, and there is a spot by the fire saved just for you.\n\nI wish you a peaceful night, good music and your favorite people close by. May next year bring you new adventures and many reasons to celebrate.\n\nThank you for your friendship.\n\nA huge hug,\nMichi'},
+  {para:'Gira',otros:['Giralinda'],
+   es:'¡Feliz Navidad, Gira!\n\nDe todas las luces de esta cabaña, la que más brilla hoy es la de tu carta.\n\nQue esta Navidad te regale calma, sorpresas lindas y un montón de momentos para recordar. Y que en el año nuevo se cumpla ese deseo que tienes guardado.\n\nMe alegra mucho tenerte cerca, estés donde estés.\n\nCon todo mi cariño,\nMichi',
+   en:'Merry Christmas, Gira!\n\nOf all the lights in this cabin, the one shining brightest today is on your letter.\n\nMay this Christmas bring you calm, lovely surprises and plenty of moments to remember. And may the wish you are keeping come true in the new year.\n\nI am so glad to have you close, wherever you are.\n\nWith all my love,\nMichi'},
+  {para:'Sabri',otros:['Sa','Sabrina'],
+   es:'¡Feliz Navidad, Sabri!\n\nHice esta cabaña pensando en las personas que quiero, y por eso una de las botas lleva tu carta.\n\nOjalá hoy tengas cerca todo lo que te hace bien: una mesa rica, una canción que te guste y alguien con quien reírte. Que el año nuevo venga con salud, amor y sueños cumplidos.\n\nGracias por estar.\n\nTe mando un abrazo calentito,\nMichi',
+   en:'Merry Christmas, Sabri!\n\nI made this cabin thinking of the people I love, and that is why one of the stockings holds your letter.\n\nI hope you have everything that does you good around you today: a lovely table, a song you like and someone to laugh with. May the new year come with health, love and dreams come true.\n\nThank you for being there.\n\nSending you a warm hug,\nMichi'},
+  {para:'Desi',otros:['Desiree'],
+   es:'¡Feliz Navidad, Desi!\n\nLa estrella sabía el camino y yo sabía que ibas a llegar. ¡Qué alegría que estés aquí!\n\nTe deseo una Navidad llena de magia, de esas que se sienten en el pecho. Que el año nuevo te abra puertas lindas, como la de esta cabaña, y que nunca te falte una luz que seguir.\n\nGracias por todo lo compartido.\n\nCon mucho amor,\nMichi',
+   en:'Merry Christmas, Desi!\n\nThe star knew the way, and I knew you would make it. I am so happy you are here!\n\nI wish you a Christmas full of magic, the kind you feel in your chest. May the new year open beautiful doors for you, like the one to this cabin, and may you always have a light to follow.\n\nThank you for everything we have shared.\n\nWith much love,\nMichi'}
 ];
 const TXT={
   en:{title:'Follow the star',ask:'Someone left a trail of light just for you. What should we call you?',ph:'Your name',go:'Begin',err:'Write your name first',
