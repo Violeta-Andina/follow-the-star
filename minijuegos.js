@@ -16,8 +16,8 @@ const TXT = {
     trees: {
       name: 'Santa y los arbolitos',
       story: 'Unos arbolitos traviesos se robaron los regalos. ¡Recupéralos con la varita de Santa!',
-      how: ['Desliza el dedo o mueve el ratón para volar. Mantén presionado para disparar.', 'Con teclado: flechas y barra espaciadora.', 'Esquiva las esferas y atrapa los regalos que caen: traen sorpresas.'],
-      waves: ['Ronda 1', 'Ronda 2', '¡El Gran Abeto!'], triple: '¡Disparo triple!', heart: '¡Una vida!', pts: '+50',
+      how: ['Desliza el dedo o mueve el ratón para volar. Mantén presionado para disparar.', 'Con teclado: flechas y barra espaciadora.', 'Esquiva las esferas y atrapa los regalos que caen: traen sorpresas. Los arbolitos nevados necesitan dos disparos.'],
+      waves: ['Ronda 1', 'Ronda 2', '¡Arbolitos nevados!', '¡El Gran Abeto!'], triple: '¡Disparo triple!', heart: '¡Una vida!', pts: '+50',
       win: '¡Regalos a salvo{name}!', winT: 'Los arbolitos prometieron portarse bien.', lose: '¡Uy, qué porrazo!', loseT: 'Los renos ya se sacudieron la nieve. ¿Lo intentamos de nuevo?'
     },
     cats: {
@@ -34,8 +34,8 @@ const TXT = {
     trees: {
       name: 'Santa vs. the little trees',
       story: "Some naughty little trees stole the presents. Win them back with Santa's wand!",
-      how: ['Slide your finger or move the mouse to fly. Press and hold to shoot.', 'On a keyboard: arrow keys and space bar.', 'Dodge the baubles and catch the falling gifts: they hold surprises.'],
-      waves: ['Round 1', 'Round 2', 'The Great Fir!'], triple: 'Triple shot!', heart: 'Extra life!', pts: '+50',
+      how: ['Slide your finger or move the mouse to fly. Press and hold to shoot.', 'On a keyboard: arrow keys and space bar.', 'Dodge the baubles and catch the falling gifts: they hold surprises. Snowy trees take two shots.'],
+      waves: ['Round 1', 'Round 2', 'Snowy trees!', 'The Great Fir!'], triple: 'Triple shot!', heart: 'Extra life!', pts: '+50',
       win: 'Presents saved{name}!', winT: 'The little trees promised to behave.', lose: 'Ouch, what a bump!', loseT: 'The reindeer have shaken off the snow. Shall we try again?'
     },
     cats: {
@@ -113,6 +113,8 @@ const TP = [
   { L: '#e9f7ff', m: '#8fcbe0', D: '#4a86ab', r: '#ff8fe0', b: '#ffd35e' },
   { L: '#ffb3c8', m: '#e0607f', D: '#9a3158', r: '#ffd35e', b: '#fff6d6' }];
 const FOES = TP.map(p => { const q = { ...p, y: '#ffd25e', w: '#ffffff', k: '#160d1c', t: '#a06a3a' }; return [['....t.....t....', '...tt.....tt...'], ['...t.......t...', '..tt.......tt..']].map(f => sprite([...TREE_TOP, ...f], q)); });
+/* los mismos arbolitos cubiertos de nieve: aguantan dos disparos */
+const SNOWY = TP.map(p => { const q = { ...p, L: '#ffffff', m: '#cfe2ff', d: '#8fb0e6', y: '#ffd25e', w: '#ffffff', k: '#160d1c', t: '#a06a3a' }; return [['....t.....t....', '...tt.....tt...'], ['...t.......t...', '..tt.......tt..']].map(f => sprite([...TREE_TOP, ...f], q)); });
 const BALL = ['..yy..', '.cccc.', 'chcccC', 'cccccC', 'ccccCC', '.cCCC.'];
 const SHOTS = [['#ff4d4d', '#a8201d'], ['#ffb02e', '#b86a12'], ['#ff8fe0', '#a83f8c']].map(([c, C]) => sprite(BALL, { c, C, h: '#fff', y: '#ffe9a0' }));
 const giftRows = ['.yy...yy.', 'y..y.y..y', '.yyyyyyy.', 'ccccycccc', 'ccccycccC', 'yyyyyyyyy', 'ccccycccC', 'ccccycccC', 'cCCCyCCCC'];
@@ -289,8 +291,8 @@ function drawFx() {
    1. SANTA Y LOS ARBOLITOS
    ===================================================================== */
 function TreesGame(T, ui) {
-  let t = 0, x, tx, hp = 3, score = 0, wave = 0, foes = [], fx = 0, fy = 0, dir = 1, cols = 5, shots = [], bombs = [], gifts = [], cd = 0, fireT = 1.5, inv = 0, triple = 0, boss = null, gap = 0, over = 0, bg, held = false, keys = {};
-  const py = () => H - 45, sp = () => Math.min(27, W * .8 / cols), fw = () => (cols - 1) * sp() + 15;
+  let t = 0, x, tx, hp = 3, score = 0, wave = 0, foes = [], fx = 0, fy = 0, dir = 1, cols = 5, shots = [], bombs = [], gifts = [], cd = 0, fireT = 1.5, inv = 0, triple = 0, boss = null, gap = 0, over = 0, bg, held = false, keys = {}, vx = 0;
+  const BOSS = 3, LV = [0, 1, 1.2, 2], rows = () => wave == 0 || (wave == 2 && W > H) ? 3 : 4, py = () => H - 45, sp = () => Math.min(27, W * .8 / cols), fw = () => (cols - 1) * sp() + 15;
   const boSpr = [], foePos = f => [fx + f.c * sp() + (f.r % 2 ? 3 : 0), fy + f.r * 22 + Math.abs(Math.sin(t * 5 + f.c)) * -1.5];
   function layout() {
     boSpr[0] = bigTree(66, 27, GREENS, 3); boSpr[1] = tint(boSpr[0], '#ffffff');
@@ -307,19 +309,20 @@ function TreesGame(T, ui) {
   function startWave() {
     shots = []; bombs = []; foes = []; boss = null; dir = 1; fy = 12; fireT = 2;
     cols = W > 240 ? clamp(Math.floor(W * .6 / 27), 6, 10) : 5;
-    pop(T.waves[wave], W / 2, H * .5, '#ffd25e', 1.8); gap = 1.2;
-    if (wave == 2) { boss = { hp: 32, max: 32, x: W / 2, y: -70, hit: 0, ph: 0, ghost: 32 }; }
-    else { const rows = wave ? 4 : 3; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) foes.push({ r, c, k: (rows - 1 - r + wave) % 3 }); fx = (W - fw()) / 2; }
+    pop(T.waves[wave], W / 2, H * .5, '#ffd25e', 1.8); gap = 1.4;
+    if (wave == BOSS) { boss = { hp: 28, max: 28, x: W / 2, y: -70, hit: 0, ph: 0, ghost: 28 }; }
+    else { const n = rows(); for (let r = 0; r < n; r++) for (let c = 0; c < cols; c++) foes.push({ r, c, k: (n - 1 - r + wave) % 3, ice: wave == 2 && (r + c) % 3 == 0 }); fx = (W - fw()) / 2; }
     hud();
   }
-  function hud() { ui.hud({ hearts: hp, mid: `${TXT[ui.lang()].wave} ${wave + 1}/3`, score }); }
+  function hud() { ui.hud({ hearts: hp, mid: `${TXT[ui.lang()].wave} ${wave + 1}/${BOSS + 1}`, score }); }
   function hurt() { if (inv > 0 || over) return; hp--; inv = 1.8; shake = 1; SFX.hurt(); burst(x, py() + 5, ['#ff4d4d', '#fff', '#ffd25e'], 20); if (hp <= 0) over = 1.1; hud(); }
   function drop(px, y, force) { if (!force && Math.random() > .2) return; const z = Math.random(); gifts.push({ x: px, y, k: hp < 3 && z < .3 ? 'heart' : z < .62 ? 'triple' : 'pts' }); }
   function step(dt) {
     t += dt; cd -= dt; inv -= dt; triple -= dt; gap -= dt;
     if (over) { over -= dt; if (over <= 0) { over = 0; hp > 0 ? ui.win(score) : ui.lose(score); } return; }
-    if (keys.l) tx = x - 150 * dt * 1.6; if (keys.r) tx = x + 150 * dt * 1.6; tx = clamp(tx, 8, W - 8);
-    x += clamp(tx - x, -230 * dt, 230 * dt);
+    /* Santa acelera y frena con suavidad: no salta de un lado a otro aunque el ratón se mueva de golpe */
+    const top = W > 240 ? 170 : 185, k = (keys.r ? 1 : 0) - (keys.l ? 1 : 0); if (k) tx = clamp(x + k * 6, 8, W - 8); tx = clamp(tx, 8, W - 8);
+    vx += clamp((k ? k * top : clamp((tx - x) * 7, -top, top)) - vx, -900 * dt, 900 * dt); x += vx * dt; if (x < 8 || x > W - 8) { x = clamp(x, 8, W - 8); vx = 0; }
     if ((held || keys.f) && cd <= 0) { cd = .3; SFX.shot(); shots.push({ x, y: py() - 6, vx: 0 }); if (triple > 0) shots.push({ x, y: py() - 4, vx: -38 }, { x, y: py() - 4, vx: 38 }); }
     for (const s of shots) { s.y -= 200 * dt; s.x += s.vx * dt; }
     for (const b of bombs) { b.y += b.vy * dt; b.x += (b.vx || 0) * dt; if (Math.abs(b.x - x + 5) < 11 && b.y > py() - 1 && b.y < py() + 17) { if (inv <= 0) { b.y = H + 99; hurt(); } } }
@@ -327,32 +330,32 @@ function TreesGame(T, ui) {
     gifts = gifts.filter(p => !p.got && p.y < H);
     if (gap <= 0) {
       if (foes.length) {
-        const live = foes.length / (cols * (wave ? 4 : 3)); fx += dir * dt * (16 + wave * 8 + (1 - live) * 32) * clamp(W / 220, 1, 2);
+        const live = foes.length / (cols * rows()); fx += dir * dt * (16 + LV[wave] * 8 + (1 - live) * 32) * clamp(W / 220, 1, 2);
         let a = 1e9, b = -1e9, low = 0; for (const f of foes) { const [px, y] = foePos(f); a = Math.min(a, px); b = Math.max(b, px + 15); low = Math.max(low, y + 17); }
-        if ((dir > 0 && b > W - 3) || (dir < 0 && a < 3)) { dir *= -1; fy += H > W ? 8 : 6; }
+        if ((dir > 0 && b > W - 3) || (dir < 0 && a < 3)) { dir *= -1; fy += H > W ? 8 : 5; }
         if (low > py() - 4) { fy = 12; hurt(); }
-        fireT -= dt; if (fireT <= 0) { fireT = (wave ? .8 : 1.1) * (.6 + Math.random() * .8); const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); const vy = 64 + wave * 14, aim = Math.random() < (wave ? .5 : .3); /* algunos apuntan hacia Santa */ bombs.push({ x: px + 7, y: y + 14, vy, vx: aim ? clamp((x - px - 7) / Math.max(20, py() - y) * vy, -34, 34) : 0, k: f.k }); }
+        fireT -= dt; if (fireT <= 0) { fireT = (wave ? .88 : 1.15) * (.6 + Math.random() * .8); const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); const vy = 64 + LV[wave] * 14, aim = Math.random() < (wave ? .4 : .25); /* algunos apuntan hacia Santa */ bombs.push({ x: px + 7, y: y + 14, vy, vx: aim ? clamp((x - px - 7) / Math.max(20, py() - y) * vy, -34, 34) : 0, k: f.k }); }
       }
       if (boss) {
         const e = boss.hp / boss.max; boss.y += (27 - boss.y) * Math.min(1, dt * 1.6); boss.ph += dt * (.7 + (1 - e) * .5); /* la fase se acumula: cambiar la velocidad no lo hace saltar */ boss.x = W / 2 + Math.sin(boss.ph) * (W / 2 - 34); boss.ghost += (boss.hp - boss.ghost) * Math.min(1, dt * 3); boss.hit -= dt;
-        fireT -= dt; if (fireT <= 0) { fireT = 1.4 + e * .4; /* con poca vida lanza cinco adornos en abanico */ for (const v of e > .4 ? [-26, 0, 26] : [-52, -26, 0, 26, 52]) bombs.push({ x: boss.x + v * .5, y: boss.y + 60, vx: v, vy: 72, k: (rr(v / 26) + 4) % 3 }); }
+        fireT -= dt; if (fireT <= 0) { fireT = 1.7 + e * .4; /* con poca vida lanza cinco adornos en abanico */ for (const v of e > .4 ? [-26, 0, 26] : [-52, -26, 0, 26, 52]) bombs.push({ x: boss.x + v * .5, y: boss.y + 60, vx: v, vy: 72, k: (rr(v / 26) + 4) % 3 }); }
       }
     }
     for (const s of shots) {
-      for (const f of foes) { const [px, y] = foePos(f); if (!f.dead && s.x > px - 1 && s.x < px + 16 && s.y > y && s.y < y + 16) { f.dead = 1; s.y = -9; score += 10; SFX.pop(); burst(px + 7, y + 8, [TP[f.k].L, TP[f.k].m, '#ffd25e', '#fff']); drop(px + 7, y + 8); hud(); break; } }
+      for (const f of foes) { const [px, y] = foePos(f); if (!f.dead && s.x > px - 1 && s.x < px + 16 && s.y > y && s.y < y + 16) { s.y = -9; if (f.ice) { f.ice = false; beep(700, 420, .08, 'triangle', .07); burst(px + 7, y + 6, ['#ffffff', '#cfe2ff'], 9, 40); break; } f.dead = 1; score += 10; SFX.pop(); burst(px + 7, y + 8, [TP[f.k].L, TP[f.k].m, '#ffd25e', '#fff']); drop(px + 7, y + 8); hud(); break; } }
       if (boss && s.y > boss.y && s.y < boss.y + 56 && Math.abs(s.x - boss.x) < 4 + (s.y - boss.y) * .42) {
         s.y = -9; boss.hp--; boss.hit = .08; score += 5; SFX.pop(); burst(s.x, boss.y + 45, ['#6cc02c', '#ffd25e'], 5); if (boss.hp % 8 == 0 && boss.hp) drop(boss.x, boss.y + 50, true); hud();
         if (boss.hp <= 0) { score += 200 + hp * 100; for (let i = 0; i < 6; i++) burst(boss.x + (Math.random() - .5) * 44, boss.y + 10 + Math.random() * 45, [...LIGHTS, '#fff'], 16, 95); shake = 1; boss = null; over = 1.6; inv = 9; bombs = []; hud(); break; }
       }
     }
     foes = foes.filter(f => !f.dead); shots = shots.filter(s => s.y > -8); bombs = bombs.filter(b => b.y < H - 8);
-    if (!foes.length && !boss && !over && wave < 2) { wave++; score += 50; startWave(); }
+    if (!foes.length && !boss && !over && wave < BOSS) { wave++; score += 50; if (wave == BOSS) hp = 3; /* al Gran Abeto se llega con todas las vidas */ startWave(); if (hp < 3) gifts.push({ x: clamp(x + (x > W / 2 ? -50 : 50), 14, W - 14), y: 0, k: 'heart' }); }
   }
   function draw() {
     g.drawImage(bg, 0, 0);
     const r = rng(3); for (let i = 0; i < W * H / 900; i++) { const v = 3 + r() * 9, a = ((r() * W - (RM ? 0 : t * v)) % W + W) % W, b = r() * H * .82; g.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * 1.4 + i)); R(a, b, 1, 1, i % 6 ? '#cfe0ff' : '#ffe9a0'); } g.globalAlpha = 1;
     for (const p of gifts) { g.globalAlpha = .25; R(p.x - 3, p.y - 17, 7, 13, '#8fe0ff'); g.globalAlpha = 1; put(GIFTS[p.k], p.x - 4, p.y - 4); }
-    for (const f of foes) { const [px, y] = foePos(f); put(FOES[f.k][(t * 3 + f.c | 0) % 2], px, y); }
+    for (const f of foes) { const [px, y] = foePos(f); put((f.ice ? SNOWY : FOES)[f.k][(t * 3 + f.c | 0) % 2], px, y); }
     if (boss) {
       const s = boSpr[0], x0 = boss.x - (s.width >> 1), y0 = boss.y; put(s, x0, y0); if (boss.hit > 0) { g.globalAlpha = .4; put(boSpr[1], x0, y0); g.globalAlpha = 1; } put(STAR, boss.x - 6, y0 - 7);
       for (let i = 0; i < 14; i++) { const v = .25 + hash(i, 5) * .6; R(boss.x + (hash(i, 9) - .5) * 44 * v, y0 + v * 56, 2, 2, LIGHTS[(i + (t * 3 | 0)) % 5]); }
@@ -366,6 +369,7 @@ function TreesGame(T, ui) {
     }
     for (const b of bombs) put(SHOTS[b.k], b.x - 3, b.y - 3);
     for (const s of shots) { R(s.x, s.y - 3, 1, 7, '#fff'); R(s.x - 1, s.y - 1, 3, 3, triple > 0 ? '#5ee0ff' : '#ffd25e'); R(s.x, s.y, 1, 1, '#fff'); R(s.x, s.y + 7, 1, 2, '#8f7ae0'); }
+    if (!over && Math.abs(tx - x) > 12) { const q = rr(tx), y = H - 6; for (let i = 0; i < 4; i++) R(q - i, y + i, i * 2 + 1, 1, '#c8342c'); } /* adónde va Santa */
     if (hp > 0 && (inv <= 0 || over || (t * 12 | 0) % 2)) {
       const y = rr(py() + Math.sin(t * 3)), x0 = rr(x) - 15;
       R(x0 + 19, y + 13, 18, 1, '#d9a54a'); put(DEER[(t * 6 | 0) % 2], x0 + 25, y + 4); if (W > 240) { R(x0 + 36, y + 13, 20, 1, '#d9a54a'); put(DEER[(t * 6 + 1 | 0) % 2], x0 + 44, y + 4); }
@@ -488,7 +492,7 @@ function CatsGame(T, ui) {
     for (const c of cats) if (c.m == 'cling' || c.m == 'jump') continue; else if (c.m != 'peek' && c.y < by - 3) drawRun(c);
     const k = lean(), a = fell ? (.32 + Math.min(1, fell / .7) ** 2 * 1.1) * side : 0;
     if (a) { g.save(); g.translate(bx2, by2); g.rotate(a); g.translate(-bx2, -by2); }
-    g.globalAlpha = .32; el(bx2, by2 + 5, h2 * .62, 7, '#1a0508'); g.globalAlpha = 1;
+    if (!fell) { g.globalAlpha = .32; el(bx2, by2 + 5, h2 * .62, 7, '#1a0508'); g.globalAlpha = 1; } /* giraría con el árbol al caer */
     const x0 = bx2 - (tree.width >> 1), y0 = by2 - th2; if (Math.abs(k) < .003 || a) g.drawImage(tree, x0, y0); else for (let y = 0; y < th2; y++) g.drawImage(tree, 0, y, tree.width, 1, x0 + rr(k * (th2 - y)), y0 + y, tree.width, 1);
     /* balde de madera con moño */
     for (let j = 0; j < 20; j++) { const w = 21 - j * .2; R(bx2 - w - 1, by2 - 11 + j, w * 2 + 3, 1, INK); for (let i = -Math.floor(w); i <= w; i++) R(bx2 + i, by2 - 11 + j, 1, 1, j == 0 ? '#f07a5c' : j == 4 || j == 15 ? '#ffd25e' : j == 5 || j == 16 ? '#b8781c' : (i + 42) % 8 == 0 ? '#7a1420' : i < -w * .5 ? '#e0503c' : i > w * .5 ? '#94202a' : '#c0302c'); } R(bx2 - 22, by2 + 9, 44, 1, INK);
@@ -535,7 +539,7 @@ function CatsGame(T, ui) {
 const CSS = `
 #xg{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#070a1f;color:#f4efe2;font:22px/1.25 "VT323",monospace;outline:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 #xg *{box-sizing:border-box;min-width:0}#xg [hidden]{display:none!important}
-#xg header{display:flex;align-items:center;gap:10px;padding:max(6px,env(safe-area-inset-top)) 10px 6px;background:#121638;border-bottom:3px solid #1c2250;font:12px/1.3 "Press Start 2P",monospace}
+#xg header{position:relative;z-index:2;display:flex;align-items:center;gap:10px;padding:max(6px,env(safe-area-inset-top)) 10px 6px;background:#121638;border-bottom:3px solid #1c2250;font:12px/1.3 "Press Start 2P",monospace}
 #xg img{image-rendering:pixelated;display:block}
 #xg-hearts{display:flex;gap:4px}#xg-hearts img{width:22px;height:20px}
 #xg-mid{white-space:nowrap}#xg-score{color:#ffd25e;margin-left:auto;font-variant-numeric:tabular-nums}
@@ -553,16 +557,18 @@ const CSS = `
 #xg-tray button[aria-pressed=true]{border-color:#ffd25e;background:#3d4590}#xg-tray img{width:40px;height:40px;object-fit:contain}@media(max-width:430px){#xg-tray{gap:5px}#xg-tray button{flex:0 1 60px;min-width:0}}
 #xg-tray u{position:absolute;inset:auto 0 0;height:0;background:#070a1fcc}
 #xg-tray.n{animation:xgn .25s}@keyframes xgn{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
-#xg-card{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#070a1fb0;overflow:auto}
+/* el encabezado queda por encima de las tarjetas: la X siempre se puede tocar */
+#xg-card{position:absolute;inset:0;display:grid;place-items:center;padding:calc(66px + env(safe-area-inset-top)) 12px 12px;background:#070a1fb0;overflow:auto}
 #xg-card.w{place-items:end center;background:none}#xg-card>div{width:min(520px,100%);background:#121638;border:3px solid #f4efe2;box-shadow:0 0 0 3px #070a1f,5px 5px 0 3px #000;padding:18px 18px 16px}
 #xg-card h2{margin:0 0 12px;font:clamp(15px,4.4vw,21px)/1.4 "Press Start 2P",monospace;color:#ffd25e;text-wrap:balance}
 #xg-card p{margin:0 0 10px}#xg-card ul{margin:0 0 14px;padding:0;list-style:none;display:grid;gap:8px}
 #xg-card li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;align-items:center;font-size:20px;line-height:1.15}#xg-card li img{width:32px;height:32px;object-fit:contain;background:#3d6fb5;outline:3px solid #3d6fb5}
 #xg-card .s{display:flex;gap:8px;margin:0 0 12px}#xg-card .s img{width:39px;height:36px}
 #xg-card .r{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-height:480px),(max-width:360px){#xg-card>div{padding:10px 16px!important}#xg-card p{margin:4px 0!important;font-size:18px;line-height:1.05}#xg-card ul{margin:6px 0!important;gap:4px!important}#xg-card li{font-size:17px!important;line-height:1!important}#xg-card .r{margin-top:6px!important}#xg-card h2{margin:0!important}}
 @media(max-width:420px){#xg header{gap:7px;font-size:11px}}
 @media(max-height:460px){#xg-card>div{padding:12px 16px;width:min(680px,100%)}#xg-card h2{margin-bottom:6px}#xg-card ul{gap:3px;margin-bottom:8px}#xg-card p{margin-bottom:6px}#xg-tray{padding-block:4px}#xg-tray button{height:46px}}
-#xg-card.k .r{animation:xgk 1.1s steps(1)}@keyframes xgk{0%{opacity:.35}99%{opacity:.35}}
+#xg-card.k .r{animation:xgk .7s steps(1)}@keyframes xgk{0%{opacity:.35}99%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#xg-tray.n{animation:none}}`;
 const url = c => c.toDataURL(), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let root = null, game = null, kind = '', opts = {}, mode = 'card', raf = 0, last = 0, ro = null, prev = null, inerted = [], card = null;
@@ -592,7 +598,7 @@ function best(s) { let b = s; try { b = Math.max(s, +localStorage.getItem('xg-be
 let lockT = 0;
 const locked = () => performance.now() < lockT;
 function show(c) {
-  if (c != card) lockT = c.m == 'win' || c.m == 'lose' ? performance.now() + 1100 : 0;
+  if (c != card) lockT = c.m == 'win' || c.m == 'lose' ? performance.now() + 700 : 0;
   card = c; mode = 'card'; game.release(); const l = L(), T = l[kind], el = $('card'); let h = '';
   const btn = (a, t, ghost) => `<button type="button" data-a="${a}"${ghost ? ' class="g"' : ''}>${esc(t)}</button>`;
   if (c.m == 'intro') {
