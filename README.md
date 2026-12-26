@@ -14,7 +14,7 @@ Los archivos `.js` deben quedar en la misma carpeta que `index.html`. No hace fa
 - **Cartas:** cada bota de la chimenea guarda una carta que se abre con el nombre de la persona.
 - **Tocadiscos:** siete canciones navideñas de dominio público, cada una con su escena.
 - **Bola de nieve:** se agita con el botón o tocándola.
-- **Regalos que brillan:** "Papá Noel y los arbolitos", "Gatos al ataque" y "Tu cielo y el mío".
+- **Regalos que brillan:** "Papá Noel y los arbolitos", "Gatos al ataque", "Tu cielo y el mío" y "Bingo navideño", que se juega con amigos usando un código de sala.
 
 ## Archivos
 
@@ -22,6 +22,7 @@ Los archivos `.js` deben quedar en la misma carpeta que `index.html`. No hace fa
 | --- | --- |
 | `index.html` | El viaje, la cabaña, la música y las cartas |
 | `minijuegos.js` | "Papá Noel y los arbolitos" y "Gatos al ataque" |
+| `bingo.js` | "Bingo navideño" (usa dibujos de `minijuegos.js`) |
 | `cielo.js` | "Tu cielo y el mío" |
 | `cielo-postales.js` | Las postales de las ciudades |
 | `cielo-ciudades.js` | Lista de ciudades y zonas horarias |

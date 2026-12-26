@@ -155,6 +155,7 @@ h1{position:absolute;left:0;right:0;top:38%;margin:0;padding:0 16px;font:clamp(2
 </section>
 
 <script src="minijuegos.js"></script>
+<script src="bingo.js"></script>
 <script src="cielo.js"></script>
 <script>
 {
@@ -205,8 +206,8 @@ let lang=(navigator.language||'en').toLowerCase().startsWith('es')?'es':'en',nam
 let scene=0,st=0,T=0,tr=null,knockAt=null,typing=null,fullText='';
 let myLetter=-1,gameOn=false;
 /* what each gift opens, left to right; null is still wrapped */
-const PLAY=['trees','cats','sky',null,null];
-const playName=g=>g=='sky'?window.XmasSky?.title(lang):g&&window.XmasGames?.names(lang)[g];
+const PLAY=['trees','cats','sky','bingo',null];
+const playName=g=>g=='bingo'?window.XmasBingo?.title(lang):g=='sky'?window.XmasSky?.title(lang):g&&window.XmasGames?.names(lang)[g];
 
 const hit={globe:[0,0,1,1],disc:[0,0,1,1],mail:[0,0,1,1],door:[0,0,1,1],gifts:[]};
 
@@ -1401,7 +1402,7 @@ $('mail').addEventListener('click',openLetter);$('disc').addEventListener('click
 function openGift(i){if(busy()||gameOn)return;const g=PLAY[i];sfx('gift');if(!playName(g))return toast(tx('gift'));
   const was=snd.on,pos=snd.pos;if(was){musicStop();snd.pos=pos}$('toast').hidden=true;gameOn=true;
   const onClose=()=>{gameOn=false;last=performance.now();if(was&&scene==5)musicPlay(snd.song,pos)};
-  if(g=='sky')XmasSky.open({lang,name,host:'Den',home:'Viña del Mar, CL',onClose});else XmasGames.open(g,{lang,name,mute:snd.mute,onClose})}
+  if(g=='sky')XmasSky.open({lang,name,host:'Den',home:'Viña del Mar, CL',onClose});else if(g=='bingo')XmasBingo.open({lang,name,mute:snd.mute,link:'https://violeta-andina.github.io/follow-the-star/',onClose});else XmasGames.open(g,{lang,name,mute:snd.mute,onClose})}
 PLAY.forEach((g,i)=>$('gift'+i).addEventListener('click',()=>openGift(i)));$('ball').addEventListener('click',openGlobe);
 $('l-close').addEventListener('click',()=>$('letter').close());
 $('letter').addEventListener('click',e=>{if(e.target==$('letter')){const b=$('letter').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('letter').close()}});
