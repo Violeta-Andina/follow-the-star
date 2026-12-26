@@ -20,7 +20,7 @@ const TXT = {
     wait: 'Empieza en', next: 'Próxima ronda en', round: 'Ronda {n}', ready: '¡Atención!', left: 'Faltan {n}', left1: '¡Falta 1!', none: 'Todavía no salió ninguno',
     wrong: 'Ese todavía no salió', line: '¡LÍNEA!', lineT: '¡Ahora el cartón lleno!', cat: '¡Un gato en tu cartón!', stole: '¡El gato se llevó tu ficha! Marcala otra vez.', grr: '¡Otra vez!', shoo: ['¡Miau!', '¡Fsss!', '¡Mrrp!'],
     win: '¡BINGO{name}!', winT: 'Completaste el cartón en el dibujo {n}, en {t}.', cmp: 'Hay dos premios: la primera línea y el primer cartón lleno. Compartí tus tiempos para ver quién ganó.', soloT: 'Tu tiempo: {t}. ¿Lo hacés más rápido?',
-    res: 'Copiar resultado', resT: '{name}¡BINGO! Completé el cartón en el dibujo {n}, en {t}. Sala {c}, ronda {r}.', resL: ' Línea en {t}.', again: 'Otra ronda', stay: 'Ver mi cartón', end: 'Se terminaron los dibujos', endT: 'Te faltaron {n}. ¡La próxima sale!', last: 'Esta era la última ronda de la sala.'
+    res: 'Copiar resultado', resT: '{name}¡BINGO! Completé el cartón en el dibujo {n}, en {t}. Sala {c}, ronda {r}.', resL: ' Línea en {t}.', again: 'Otra ronda', end: 'Se terminaron los dibujos', endT: 'Te faltaron {n}. ¡La próxima sale!', last: 'Esta era la última ronda de la sala.'
   },
   en: {
     title: 'Christmas bingo', exit: 'Go back', close: 'Close', sound: 'Sound',
@@ -35,7 +35,7 @@ const TXT = {
     wait: 'Starts in', next: 'Next round in', round: 'Round {n}', ready: 'Get ready!', left: '{n} to go', left1: '1 to go!', none: 'Nothing drawn yet',
     wrong: 'That one has not come up yet', line: 'LINE!', lineT: 'Now fill the whole card!', cat: 'A cat on your card!', stole: 'The cat took your token! Mark it again.', grr: 'Again!', shoo: ['Meow!', 'Hiss!', 'Mrrp!'],
     win: 'BINGO{name}!', winT: 'You filled your card on picture {n}, in {t}.', cmp: 'There are two prizes: the first line and the first full card. Share your times to see who won.', soloT: 'Your time: {t}. Can you beat it?',
-    res: 'Copy result', resT: '{name}BINGO! I filled my card on picture {n}, in {t}. Room {c}, round {r}.', resL: ' Line in {t}.', again: 'Another round', stay: 'See my card', end: 'No more pictures', endT: 'You had {n} left. Next time!', last: 'That was the last round in this room.'
+    res: 'Copy result', resT: '{name}BINGO! I filled my card on picture {n}, in {t}. Room {c}, round {r}.', resL: ' Line in {t}.', again: 'Another round', end: 'No more pictures', endT: 'You had {n} left. Next time!', last: 'That was the last round in this room.'
   }
 };
 /* ---------- los 30 dibujos ---------- */
@@ -62,12 +62,40 @@ const DRAW = {
   cabana: () => { R(21, 4, 5, 9, '#8a93a8'); R(20, 3, 7, 2, '#fff'); wood(5, 16, 23, 14, ['#a8623a', '#74402a', '#cc8a56'], 5); for (let j = 0; j < 13; j++) { const w = 3 + j * 1.05; R(16 - w, 5 + j, w * 2 + 1, 1, j > 10 ? '#a9bcdd' : hash(j, 3) > .7 ? '#e4ecfa' : '#fff'); } R(14, 21, 6, 9, '#5a2e1c'); R(15, 22, 4, 8, '#c8342c'); R(18, 26, 1, 1, '#ffd25e'); for (const x of [7, 22]) { R(x, 20, 5, 5, '#3a2014'); R(x + 1, 21, 3, 3, '#ffd25e'); } R(3, 29, 27, 2, '#fff'); },
   trineo: () => { el(12, 13, 8, 8, sh('#8e5a34', '#5e3820', '#b98050')); R(9, 4, 6, 3, '#8e5a34'); R(8, 7, 8, 2, '#ffd25e'); R(16, 9, 6, 6, '#2f9a5a'); R(18, 9, 2, 6, '#ffd25e'); for (let j = 0; j < 9; j++) R(3 + j * .3, 14 + j, 25 - j * .5, 1, j == 0 ? '#ffd25e' : j > 6 ? '#8f1a26' : '#d8342c'); el(27, 13, 3.4, 3.4, sh('#d8342c', '#97182a', '#ff7a5e')); R(8, 18, 13, 1, '#ffd25e'); for (const x of [9, 22]) R(x, 23, 2, 4, '#8a93b0'); line([[3, 28], [26, 28], [30, 24]], 2, '#ffd25e'); },
   gorro: () => { for (let j = 0; j < 17; j++) { const w = 2 + j * .62, c = 20 - j * .22; for (let i = -Math.round(w); i <= w; i++) R(c + i, 6 + j, 1, 1, i < -w * .5 ? '#f0564a' : i > w * .45 ? '#97182a' : '#d8342c'); } line([[20, 7], [25, 6], [27, 11]], 5, '#c62a2a'); el(27, 14, 4, 4, sh('#fff', '#c9d2e6', '#fff')); el(16, 25, 13, 4.6, (a, b, x, y) => hash(x, y) > .8 ? '#dfe6f4' : b > .45 ? '#c0cade' : '#fff'); },
+  mate: () => { line([[17, 13], [24, 3]], 2, '#aab3c8'); line([[17, 12], [23.5, 3]], 1, '#f1f6ff'); line([[24, 3], [28, 2]], 2, '#ffd25e'); R(27, 2, 2, 1, '#fff2b0'); el(15, 21, 11, 10, (a, b, x, y) => { const v = a * .6 + b * .7, n = hash(x >> 1, y); return v < -.55 ? '#d08a4e' : v > .55 ? '#4e2616' : n > .86 ? '#a8622f' : n < .1 ? '#6a341c' : '#8a4826'; }); for (let i = -9; i <= 9; i++) { const y = 21 + Math.abs(i % 6 - (i < 0 ? -3 : 3)) - 1; R(15 + i, y, 1, 1, '#f0c080'); R(15 + i, y + 3, 1, 1, '#d8a066'); } el(15, 13, 8.6, 3.6, '#7f8aa6'); el(15, 12.4, 8.6, 3.2, '#dfe6f4'); el(15, 12.4, 6.8, 2.2, (a, b, x, y) => hash(x, y) > .7 ? '#a8d45a' : hash(x, y) < .25 ? '#3f7a2a' : '#6aa63a'); R(8, 14, 3, 1, '#ffffff'); R(16, 11, 2, 2, '#c4ccdc'); R(11, 30, 9, 1, '#4e2616'); },
   hogar: () => { for (let y = 5; y < 30; y++) for (let x = 3; x < 29; x++) { const r = y >> 2, m = y % 4 == 0 || (x + (r % 2) * 3) % 7 == 0; R(x, y, 1, 1, m ? '#4a3a46' : hash((x + (r % 2) * 3) / 7 | 0, r) > .5 ? '#a8503c' : '#c0644a'); } wood(1, 3, 30, 4, ['#a06a3e', '#74482a', '#c89058'], 2); el(16, 19, 8.4, 8, '#1a0c10'); R(8, 19, 17, 11, '#1a0c10'); for (const [x, h, c] of [[11, 7, '#ff6a1e'], [16, 12, '#ff6a1e'], [20, 8, '#ff6a1e'], [13, 6, '#ffb42a'], [17, 8, '#ffb42a'], [16, 4, '#fff2b0']]) for (let j = 0; j < h; j++) { const w = Math.sin(j / h * 2.4) * 2.8; R(x - w, 27 - h + j, w * 2 + 1, 1, c); } line([[10, 27], [22, 28]], 2, '#6b3a22'); line([[10, 28], [22, 27]], 2, '#8a4a28'); R(2, 29, 28, 2, '#8a93a8'); el(9, 9, 2, 3, '#d8342c'); el(23, 9, 2, 3, '#2f9a5a'); }
 };
+/* gato gris atigrado, en grande: pelaje por mechones, rayas, pecho blanco y cascabel. mad: enojado, cuando ya recibió un toque */
+const grayCat = mad => outline(on(canvas(78, 82), () => {
+  const G = ['#2f3550', '#4a5270', '#69728f', '#878fa9', '#a7afc5', '#c9cfde', '#e9edf5'], C = ['#8f98b2', '#b9c1d3', '#dde2ec', '#f6f8fc', '#ffffff'], cx = 36;
+  const tone = (P, v, x, y) => P[Math.max(0, Math.min(P.length - 1, Math.round(v + (hash(x >> 1, y) - .5) * 1.1 + ((x + y) % 2 ? .18 : -.18))))];
+  /* cada parte es una elipse con borde de mechones, luz desde arriba a la izquierda y rayas opcionales */
+  const furry = (px, py, rx, ry, P, base, st, tuft = 1.6) => { for (let y = Math.floor(py - ry - 2); y <= py + ry + 2; y++) for (let x = Math.floor(px - rx - 2); x <= px + rx + 2; x++) { const a = (x - px) / rx, b = (y - py) / ry, an = Math.atan2(b, a), jag = (Math.abs(((an * 7.5 + 20) % 1) - .5) * 2) * tuft / Math.min(rx, ry); if (Math.hypot(a, b) > .94 + jag) continue; let v = base - (a * .6 + b * .85) * 1.7; if (st && st(a, b, x, y)) v -= 1.7; if (hash(x + 91, y >> 1) > .9) v += .8; R(x, y, 1, 1, tone(P, v, x, y)); } };
+  const ring = (a, b) => Math.abs(((b * 3.1 + Math.abs(a) * 1.1 + 9) % 1) - .5) < .2 && Math.abs(a) > .3;
+  for (let i = 0; i <= 60; i++) { const t = i / 60, x = 52 + Math.sin(t * 2.5) * 17, y = 74 - t * 40 + Math.sin(t * 3.1) * 4, r = 5.6 - t * 1.2; for (let q = -r; q <= r; q++) for (let p = -r; p <= r; p++) if (p * p + q * q <= r * r + hash(x + p, y + q) * 3) R(x + p, y + q, 1, 1, tone(G, 3.4 - (p * .5 + q * .5) / r * 1.6 - ((t * 6.2) % 1 < .42 ? 1.7 : 0) - (t > .9 ? 1.5 : 0), rr(x + p), rr(y + q))); }
+  furry(cx, 56, 20, 22, G, 3.4, ring); furry(cx - 15, 66, 9.5, 11, G, 3.5, (a, b) => Math.abs(((Math.hypot(a, b) * 2.6) % 1) - .5) < .17); furry(cx + 15, 66, 9.5, 11, G, 2.9, (a, b) => Math.abs(((Math.hypot(a, b) * 2.6) % 1) - .5) < .17);
+  furry(cx, 53, 10.5, 14, C, 2.7, (a, b, x, y) => (x * 2 + y) % 9 == 0 && b > -.2, 2.4);
+  for (const d of [-1, 1]) { for (let y = 58; y < 76; y++) for (let x = -4; x <= 4; x++) { const u = x / 4.5; R(cx + d * 6 + x, y, 1, 1, Math.abs(x) == 4 && d * x < 0 ? G[1] : tone(y > 68 ? C : G, (y > 68 ? 2.8 : 3.8) - u * 1.1 - (y < 68 && y % 5 < 2 ? 1.5 : 0), cx + x, y)); } furry(cx + d * 6.5, 76, 6.4, 3.8, C, 2.9, 0, .6); for (const k of [-2, 1]) { R(cx + d * 6.5 + k, 76, 1, 3, C[0]); } }
+  for (const d of [-1, 1]) furry(cx + d * 18, 77, 6.4, 3.2, C, d < 0 ? 2.8 : 2.3, 0, .6);
+  /* cabeza */
+  for (const d of [-1, 1]) for (let j = 0; j < 19; j++) { const w = 1 + j * .47, ex = cx + d * (16.5 - j * .22) - (mad ? -d * (19 - j) * .22 : 0); for (let i = -Math.round(w); i <= w; i++) { const e = i / w, inner = j > 5 && Math.abs(e) < .55 - (19 - j) * .012; R(ex + i, 4 + j, 1, 1, inner ? (hash(i, j) > .72 ? '#f6d4d8' : e * d > .15 ? '#c87f90' : '#e8a4b0') : tone(G, 3.6 - e * 1.3, rr(ex + i), j)); } if (j > 9 && j % 2) R(ex - d * 2, 4 + j, 1, 3, G[6]); }
+  furry(cx, 28, 21, 15.5, G, 3.7, (a, b) => b < -.3 ? Math.abs(a) < .42 && Math.abs(((a * 5.2 + 9.5) % 1) - .5) < .21 : Math.abs(a) > .62 && Math.abs(((b * 3.2 + 9) % 1) - .5) < .22, 2);
+  furry(cx - 5, 35, 7, 5.6, C, 3, 0, .8); furry(cx + 5, 35, 7, 5.6, C, 2.5, 0, .8); furry(cx, 40, 5, 3, C, 2.2, 0, .5); for (let j = 0; j < 9; j++) R(cx - 1.5 + j * .1, 22 + j, 3 - j * .1, 1, j < 5 ? G[5] : C[3]);
+  for (const d of [-1, 1]) {
+    const ex = cx + d * 9, ey = 27; el(ex, ey, 6, mad ? 4.6 : 5.6, INK); el(ex, ey, 5, mad ? 3.7 : 4.7, (a, b) => { const r = a * a + b * b; return r > .74 ? '#1f6f9e' : b > .35 ? '#b8f2ff' : b > 0 ? '#74d4f4' : b > -.45 ? '#3fa8dc' : '#2a86bc'; }); el(ex + (mad ? -d : 0), ey, mad ? 1.3 : 2.3, mad ? 3.4 : 4, '#070a14'); R(ex - 3, ey - 3, 2, 2, '#fff'); R(ex + 2, ey + 2, 1, 1, '#e6fbff');
+    if (mad) for (let i = -6; i <= 6; i++) R(ex + i, ey - 5 - d * i * .42 + 1, 1, 3, i % 3 ? G[1] : G[0]); else for (let i = -5; i <= 5; i++) R(ex + i, ey - 6 + Math.abs(i) * .35, 1, 1, G[6]);
+    for (const [q, s] of [[33, -.16], [35.5, .05], [38, .24]]) for (let i = 0; i < 15; i++) R(cx + d * (10 + i), q + s * i + i * i * .012, 1, 1, i > 11 ? '#c9cfde' : '#ffffff'); for (const [x, y] of [[4, 35], [6, 37], [7, 34]]) R(cx + d * x, y, 1, 1, C[0]);
+  }
+  for (let j = 0; j < 4; j++) R(cx - 3 + j, 31 + j, 7 - j * 2, 1, j ? '#d8788a' : '#f2a4b0'); R(cx - 2, 31, 2, 1, '#ffd6dc'); R(cx, 35, 1, 2, '#7a3a4c');
+  if (mad) { R(cx - 4, 37, 9, 4, '#5a1c2c'); R(cx - 3, 37, 2, 2, '#fff'); R(cx + 2, 37, 2, 2, '#fff'); R(cx - 1, 39, 3, 2, '#e8788a'); } else for (const d of [-1, 1]) line([[cx, 37], [cx + d * 2, 38.4], [cx + d * 5, 37]], 1, '#7a3a4c');
+  /* collar con cascabel */
+  for (let i = -13; i <= 13; i++) { const y = 43 + (1 - (i / 14) ** 2) * 3; R(cx + i, y, 1, 1, '#f0564a'); R(cx + i, y + 1, 1, 2, i > 6 ? '#97182a' : '#d02c2c'); } el(cx, 49, 3.6, 3.6, (a, b) => a + b < -.5 ? '#fff2b0' : a + b > .7 ? '#c98a2a' : '#ffd25e'); R(cx - 2, 49, 5, 1, '#8a5a1c'); R(cx, 50, 1, 2, '#8a5a1c');
+}));
+const GRIS = grayCat(false), GRISMAD = grayCat(true);
 const ITEMS = [
   ['bola', A.HANG[0], 'La bolita roja', 'The red ornament'], ['bolad', A.HANG[1], 'La bolita dorada', 'The gold ornament'], ['baston', A.HANG[2], 'El bastón de caramelo', 'The candy cane'],
   ['galleta', A.HANG[3], 'La galleta de jengibre', 'The gingerbread cookie'], ['campana', A.HANG[4], 'La campana', 'The bell'], ['noel', A.HANG[5], 'Papá Noel', 'Santa Claus'],
-  ['blanco', A.PORTRAIT, 'El gato blanco', 'The white cat'], ['negro', A.KITTY[0].head, 'El gato negro', 'The black cat'], ['naranja', A.KITTY[1].head, 'El gato naranja', 'The orange cat'], ['gris', A.KITTY[2].sit, 'El gato gris', 'The gray cat'],
+  ['mate', 0, 'El mate', 'The mate'], ['negro', A.KITTY[0].head, 'El gato negro', 'The black cat'], ['naranja', A.KITTY[1].head, 'El gato naranja', 'The orange cat'], ['gris', A.KITTY[2].sit, 'El gato gris', 'The gray cat'],
   ['estrella', A.TOP, 'La estrella', 'The star'], ['reno', 0, 'El reno', 'The reindeer'], ['arbol', 0, 'El arbolito', 'The Christmas tree'], ['regalo', 0, 'El regalo', 'The present'], ['globo', 0, 'La bola de nieve', 'The snow globe'],
   ['media', 0, 'La media', 'The stocking'], ['vela', 0, 'La vela', 'The candle'], ['muneco', 0, 'El muñeco de nieve', 'The snowman'], ['chocolate', 0, 'El chocolate caliente', 'The hot chocolate'], ['corona', 0, 'La corona navideña', 'The wreath'],
   ['reloj', 0, 'El reloj', 'The clock'], ['farol', 0, 'El farol', 'The lantern'], ['guante', 0, 'El guante', 'The mitten'], ['copo', 0, 'El copo de nieve', 'The snowflake'], ['acebo', 0, 'El acebo', 'The holly'],
@@ -75,8 +103,8 @@ const ITEMS = [
 ].map(([k, s, es, en]) => ({ k, s: s || art(DRAW[k]), es, en }));
 /* recorta los bordes vacíos para que todos los dibujos llenen la casilla */
 const trim = s => { const w = s.width, h = s.height, d = s.getContext('2d').getImageData(0, 0, w, h).data; let a = w, b = h, c = 0, e = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3]) { a = Math.min(a, x); c = Math.max(c, x); b = Math.min(b, y); e = Math.max(e, y); } return on(canvas(c - a + 1, e - b + 1), () => put(s, -a, -b)); };
-for (const i of ITEMS) { i.s = trim(i.s); i.url = i.s.toDataURL(); }
-const CATS = A.KITTY.map(k => ({ sit: trim(k.sit).toDataURL(), mad: trim(k.mad).toDataURL() }));
+for (const i of ITEMS) { i.s = trim(i.s); i.url = (i.k == 'gris' ? trim(GRIS) : i.s).toDataURL(); } /* en la escena, que es chica, va la versión simple del gato gris */
+const CATS = A.KITTY.map((k, i) => ({ sit: trim(i == 2 ? GRIS : k.sit).toDataURL(), mad: trim(i == 2 ? GRISMAD : k.sit).toDataURL() }));
 const TOKEN = on(canvas(32, 32), () => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const r = Math.hypot(x - 15.5, y - 15.5), v = (x - 15.5) * .6 + (y - 15.5) * .8; if (r < 16 && r > 11) R(x, y, 1, 1, r > 15 || r < 12 ? INK : v < -9 ? '#ff9a80' : v > 8 ? '#97182a' : '#e2382c'); } }).toDataURL();
 
 /* ---------- salas: el código es la hora de inicio (en minutos) más un número al azar ---------- */
@@ -131,7 +159,7 @@ function scene(ts) {
   const P = (s, x, y, w, h) => c.drawImage(s, rr(x), rr(y), w || s.width, h || s.height), cx = W >> 1, fl = H - 7, e = now() - game.t0, i = game.drawn - 1, age = i < 0 ? 1e9 : e - TIMES[i], hop = age < 500 && !RM ? Math.abs(Math.sin(age / 500 * Math.PI * 2)) * 4 : 0;
   for (let x = 6, k = 0; x < W; x += 11, k++) { const y = 4 + Math.abs(Math.sin(x / 46 * Math.PI)) * 6 + 4, on = RM || Math.sin(t * 3 + k * 2.1) > -.3; c.fillStyle = INK; c.fillRect(x - 1, rr(y), 4, 5); c.fillStyle = ['#ff4d4d', '#ffd35e', '#5ee0ff', '#ff8fe0', '#8dff7a'][k % 5]; c.globalAlpha = on ? 1 : .45; c.fillRect(x, rr(y) + 1, 2, 3); c.globalAlpha = 1; }
   P(SACK, cx - 2, fl - 44 + (age < 400 && !RM ? Math.sin(age / 30) : 0)); c.save(); const nx = cx - 44, ny = fl - 50 - hop; c.beginPath(); c.rect(0, ny + 3, W, 99); c.clip(); P(NOEL, nx, ny, 34, 51); c.restore();
-  if (i >= 0 && age < 1e6) {
+  if (i >= 0 && age < 1e6 && !game.done) {
     const it = ITEMS[game.plan.order[i]].s, k = RM ? 1 : Math.min(1, age / 550), q = 1 - (1 - k) ** 3, tx = cx + 20, y0 = fl - 34, z = Math.min(30, H * .36), y = y0 + (Math.max(5 + z / 2, H * .3) - y0) * q + (k == 1 && !RM ? Math.sin(t * 2.4) * 1.2 : 0), r = z * .72;
     if (k > .3) for (let j = -r; j <= r; j++) { const w = Math.sqrt(r * r - j * j); c.globalAlpha = .92; c.fillStyle = Math.abs(j) > r - 1.5 ? '#ffd25e' : '#fff4d0'; c.fillRect(rr(tx - w), rr(y + j), rr(w * 2), 1); c.fillStyle = '#ffd25e'; c.fillRect(rr(tx - w), rr(y + j), 2, 1); c.fillRect(rr(tx + w) - 2, rr(y + j), 2, 1); c.globalAlpha = 1; }
     const s = Math.min(z / it.width, z / it.height, 1.2), w = rr(it.width * s), h = rr(it.height * s); P(it, tx - w / 2, y - h / 2, w, h);
@@ -139,7 +167,7 @@ function scene(ts) {
   }
   if (game.party && !RM && Math.random() < .5) parts.push({ x: Math.random() * W, y: -2, a: (Math.random() - .5) * 20, b: 20 + Math.random() * 25, l: 3, g: 0, c: ['#ff4d4d', '#ffd35e', '#5ee0ff', '#ff8fe0', '#8dff7a'][Math.random() * 5 | 0] });
   for (const p of parts) { p.x += p.a * dt; p.y += p.b * dt; if (p.g !== 0) p.b += 140 * dt; p.l -= dt; c.fillStyle = p.c; c.fillRect(rr(p.x), rr(p.y), 2, 2); } parts = parts.filter(p => p.l > 0 && p.y < H);
-  const nxT = i + 1 < N ? TIMES[i + 1] : 0, from = i < 0 ? 0 : TIMES[i]; if (e >= 0 && nxT) { const k = Math.max(0, Math.min(1, (nxT - e) / (nxT - from))); c.fillStyle = INK; c.fillRect(0, H - 4, W, 4); c.fillStyle = k < .25 ? '#ff6a5a' : '#ffd25e'; c.fillRect(0, H - 3, rr(W * k), 2); }
+  const nxT = i + 1 < N ? TIMES[i + 1] : 0, from = i < 0 ? 0 : TIMES[i]; if (e >= 0 && nxT && !game.done) { const k = Math.max(0, Math.min(1, (nxT - e) / (nxT - from))); c.fillStyle = INK; c.fillRect(0, H - 4, W, 4); c.fillStyle = k < .25 ? '#ff6a5a' : '#ffd25e'; c.fillRect(0, H - 3, rr(W * k), 2); }
 }
 function sizeScene() { cv = root && $('cv'); if (!cv) return; const b = cv.parentElement.getBoundingClientRect(); if (b.width < 10 || b.height < 10) return; const h = 96, w = Math.max(110, rr(h * b.width / b.height)); if (cv.width != w || cv.height != h) { W = cv.width = Math.min(w, 420); H = cv.height = h; bg = null; } }
 
@@ -176,7 +204,7 @@ const CSS = `
 @media(prefers-reduced-motion:reduce){#xb *{animation:none!important}}`;
 const btn = (a, t, g) => `<button type="button" data-a="${a}"${g ? ' class="g"' : ''}>${esc(t)}</button>`;
 function page(v, html) { view = v; const b = $('b'); b.className = v == 'play' ? 'p' : ''; b.innerHTML = html; b.scrollTop = 0; if (v != 'play') { cv = null; const f = b.querySelector('input,button'); if (f) f.focus({ preventScroll: true }); } }
-function home(err) { stop(); const l = L(), ic = [ITEMS[3].url, CATS[2].mad, TOKEN]; page('home', `<div class="box"><p>${esc(l.story)}</p><ul>${l.how.map((h, i) => `<li><img alt="" src="${ic[i]}"><span>${esc(h)}</span></li>`).join('')}</ul>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<div class="col r3">${btn('make', l.make)}${btn('join', l.join, 1)}${btn('solo', l.solo, 1)}</div></div>`); }
+function home(err) { stop(); const l = L(), ic = [ITEMS[3].url, CATS[2].sit, TOKEN]; page('home', `<div class="box"><p>${esc(l.story)}</p><ul>${l.how.map((h, i) => `<li><img alt="" src="${ic[i]}"><span>${esc(h)}</span></li>`).join('')}</ul>${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<div class="col r3">${btn('make', l.make)}${btn('join', l.join, 1)}${btn('solo', l.solo, 1)}</div></div>`); }
 function make(err) { const l = L(); page('make', `<div class="box"><h2>${esc(l.when)}</h2><div class="col r3">${[2, 5, 15].map(n => btn('in' + n, fill(l.mins, { n }))).join('')}</div><form class="col"><label for="xb-d">${esc(l.pick)}</label><input id="xb-d" type="datetime-local">${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<div class="row"><button>${esc(l.create)}</button>${btn('home', l.back, 1)}</div></form></div>`); $('b').querySelector('button').focus({ preventScroll: true }); }
 function join(err, val = '') { const l = L(); page('join', `<div class="box"><form class="col"><label for="xb-c">${esc(l.code)}</label><input id="xb-c" class="c" maxlength="9" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-DEFG" value="${esc(val)}">${err ? `<p class="err" role="alert">${esc(err)}</p>` : ''}<div class="row"><button>${esc(l.enter)}</button>${btn('home', l.back, 1)}</div></form></div>`); }
 function create(start) { const s = new Uint8Array(1); crypto.getRandomValues(s); enter(encode(start, s[0])); }
@@ -185,7 +213,7 @@ function enter(code) {
   const r = decode(code); if (!r) return join(L().bad, code); room = r; if (roundAt(now()) >= ROUNDS) { room = null; return join(L().over, code); }
   const old = load(); room.id = old.code == r.code ? old.id : Math.floor(Math.random() * 2 ** 31); room.saved = old.code == r.code ? old : null; sync(); begin(roundAt(now()));
 }
-function begin(k) { const s = room.saved && room.saved.k == k ? room.saved : {}; game = { k, t0: room.start + k * GAP, plan: plan(room.seed, k), card: deal(room.seed, k, room.id), marks: new Set(s.marks || []), line: s.line || null, full: s.full || null, drawn: 0, cat: null, lock: 0, done: !!s.full }; clearInterval(loop); if (now() < game.t0) lobby(); else play(); loop = setInterval(tick, 100); tick(); }
+function begin(k) { const s = room.saved && room.saved.k == k ? room.saved : {}; game = { k, t0: room.start + k * GAP, plan: plan(room.seed, k), card: deal(room.seed, k, room.id), marks: new Set(s.marks || []), line: s.line || null, full: s.full || null, drawn: 0, cat: null, lock: 0, done: !!s.full, party: !!s.full }; clearInterval(loop); if (now() < game.t0) lobby(); else play(); loop = setInterval(tick, 100); tick(); }
 const keep = () => { if (room && !room.solo) { room.saved = { code: room.code, id: room.id, k: game.k, marks: [...game.marks], line: game.line, full: game.full }; save(room.saved); } };
 function lobby() {
   const l = L(), d = new Date(game.t0 - skew), day = d.toDateString() != new Date().toDateString(), when = d.toLocaleString(opts.lang == 'en' ? 'en-US' : 'es-AR', { hour: 'numeric', minute: '2-digit', hour12: opts.lang == 'en', ...(day ? { weekday: 'long', day: 'numeric', month: 'long' } : {}) });
@@ -195,14 +223,15 @@ function lobby() {
 const cell = (c, i) => { const it = ITEMS[c], m = game.marks.has(i), k = game.cat && game.cat.i == i ? game.cat : null; return [(m ? 'm' : '') + (game.lit && game.lit.includes(i) ? ' l' : '') + (k ? ' c' : ''), it[opts.lang == 'en' ? 'en' : 'es'] + (m ? ' ✓' : ''), k]; };
 function play() {
   page('play', `<div id="xb-s"><canvas id="xb-cv" width="200" height="96" role="img" aria-label=""></canvas></div><div id="xb-say" role="status"></div><div id="xb-h"></div><div id="xb-g" style="--t:url(${TOKEN})">${game.card.map((c, i) => `<button type="button" data-i="${i}"><img alt="" src="${ITEMS[c].url}"></button>`).join('')}</div><div id="xb-e" hidden></div>`);
-  $('cv').setAttribute('aria-label', L().title); game.said = ''; parts = []; sizeScene(); ro.disconnect(); ro.observe($('s')); game.shown = -1; game.drawn = 0; bump(true); cells(); $('g').querySelector('button').focus({ preventScroll: true });
+  $('cv').setAttribute('aria-label', L().title); game.said = ''; parts = []; sizeScene(); ro.disconnect(); ro.observe($('s')); game.shown = -1; game.drawn = 0; bump(true); cells(); $('g').querySelector('button').focus({ preventScroll: true }); if (game.done) ending();
 }
 function cells() { if (view != 'play') return; $('g').querySelectorAll('button').forEach((b, i) => { const [cl, lab, k] = cell(game.card[i], i); b.className = cl.trim(); b.setAttribute('aria-label', lab + (k ? ' · ' + L().cat : '')); b.setAttribute('aria-pressed', game.marks.has(i)); let g = b.querySelector('.k'); if (k && !g) { g = new Image(); g.className = 'k'; g.alt = ''; g.src = CATS[k.v].sit; b.append(g); } else if (!k && g) g.remove(); }); left(); }
 function left() { const n = 16 - game.marks.size, m = root && $('mid'); if (m) m.textContent = view == 'play' ? (n == 1 ? L().left1 : n ? fill(L().left, { n }) : '') : ''; }
 function say(t, cl = '', ms = 0) { const s = view == 'play' && $('say'); if (!s) return; if (!ms && now() < noteT) return; noteT = ms ? now() + ms : 0; if (s.textContent != t) s.textContent = t; s.className = cl; }
 /* avanza la bolsa hasta el momento actual */
 function bump(first) {
-  const e = now() - game.t0; let n = 0; while (n < N && TIMES[n] <= e) n++; if (n == game.drawn && !first) return; const jump = first || n - game.drawn > 1; game.drawn = n; const l = L(), h = $('h');
+  if (game.full && !first) return; /* con el cartón lleno ya no salen más dibujos */
+  const e = game.full ? game.full.t : now() - game.t0; let n = 0; while (n < N && TIMES[n] <= e) n++; if (n == game.drawn && !first) return; const jump = first || n - game.drawn > 1; game.drawn = n; const l = L(), h = $('h');
   h.innerHTML = n ? game.plan.order.slice(0, n).reverse().map(i => `<img alt="${esc(ITEMS[i][opts.lang == 'en' ? 'en' : 'es'])}" src="${ITEMS[i].url}">`).join('') : `<span>${esc(l.none)}</span>`; h.scrollLeft = 0;
   if (n && !jump) SFX.draw(); if (game.cat && n > game.cat.at) steal();
 }
@@ -212,26 +241,26 @@ function tick() {
   if (view == 'lobby') { $('t').textContent = count(-e); if (e >= 0) play(); return; }
   if (view != 'play') return;
   if (e < 0) { const s = Math.ceil(-e / 1000); say(`${game.k ? l.next : l.wait} ${count(-e)}`); if (s <= 3 && s != game.beep) { game.beep = s; SFX.tick(); } return; }
-  bump(); const n = game.drawn, it = n ? ITEMS[game.plan.order[n - 1]] : null; say(it ? `¡${it.es}!`.replace(/^.*$/, m => opts.lang == 'en' ? it.en + '!' : m) : l.ready);
+  bump(); const n = game.drawn, it = n ? ITEMS[game.plan.order[n - 1]] : null; if (game.done) { say(game.full ? l.win.replace('{name}', '') : l.end, 'ok'); $('h').hidden = true; } else say(it ? `¡${it.es}!`.replace(/^.*$/, m => opts.lang == 'en' ? it.en + '!' : m) : l.ready);
   /* los gatos llegan en los mismos momentos para todos; la casilla depende de cada cartón */
-  const c = n && !game.full && game.plan.cats.find(c => c.i == n - 1); if (c && game.catDone != c.i && e > TIMES[c.i] + 900 && e < (TIMES[c.i + 1] || 1e9) - 2600) { game.catDone = c.i; const m = [...game.marks], free = [...Array(16).keys()].filter(i => !game.marks.has(i)), src = m.length && Math.random() < .75 ? m : free.length ? free : m; game.cat = { i: src[Math.random() * src.length | 0], v: c.v, hp: c.v == 2 ? 2 : 1, at: n }; SFX.cat(); say(l.cat, 'w', 1300); cells(); }
+  const c = n && !game.done && game.plan.cats.find(c => c.i == n - 1); if (c && game.catDone != c.i && e > TIMES[c.i] + 900 && e < (TIMES[c.i + 1] || 1e9) - 2600) { game.catDone = c.i; const m = [...game.marks], free = [...Array(16).keys()].filter(i => !game.marks.has(i)), src = m.length && Math.random() < .75 ? m : free.length ? free : m; game.cat = { i: src[Math.random() * src.length | 0], v: c.v, hp: c.v == 2 ? 2 : 1, at: n }; SFX.cat(); say(l.cat, 'w', 1300); cells(); }
   if (game.cat) $('g').children[game.cat.i].classList.toggle('hot', (TIMES[n] || 1e9) - e < 1800);
   if (e > LENGTH && !game.done) { game.done = true; ending(); }
   if ($('n2')) $('n2').textContent = game.k + 1 < ROUNDS && !room.solo ? `${l.next} ${count(room.start + (game.k + 1) * GAP - t)}` : ''; if (!room.solo && game.k + 1 < ROUNDS && t > room.start + (game.k + 1) * GAP - 15000) begin(game.k + 1);
 }
 function tap(i) {
   const l = L(), t = now(), b = $('g').children[i], e = t - game.t0; if (e < 0 || game.full) return;
-  if (game.cat && game.cat.i == i) { const c = game.cat, k = b.querySelector('.k'); if (--c.hp > 0) { k.classList.remove('h'); void k.offsetWidth; k.classList.add('h'); SFX.wrong(); say(l.grr, 'w', 900); return; } game.cat = null; b.classList.remove('hot'); SFX.shoo(); say(l.shoo[Math.random() * 3 | 0], 'ok', 900); cells(); return; }
+  if (game.cat && game.cat.i == i) { const c = game.cat, k = b.querySelector('.k'); if (--c.hp > 0) { k.src = CATS[c.v].mad; k.classList.remove('h'); void k.offsetWidth; k.classList.add('h'); SFX.wrong(); say(l.grr, 'w', 900); return; } game.cat = null; b.classList.remove('hot'); SFX.shoo(); say(l.shoo[Math.random() * 3 | 0], 'ok', 900); cells(); return; }
   if (game.marks.has(i)) return; const at = game.plan.order.indexOf(game.card[i]);
   if (at < 0 || at >= game.drawn) { if (t < game.lock) return; game.lock = t + 700; b.classList.remove('x'); void b.offsetWidth; b.classList.add('x'); SFX.wrong(); say(l.wrong, 'w', 1100); return; }
   game.marks.add(i); SFX.mark();
   if (!game.line) { const q = LINES.find(q => q.every(j => game.marks.has(j) && !(game.cat && game.cat.i == j))); if (q) { game.line = { t: e, n: game.drawn }; game.lit = q; SFX.line(); say(l.line + ' ' + l.lineT, 'ok', 2600); const G = game; setTimeout(() => { if (root && game == G) { game.lit = null; cells(); } }, 2600); } }
-  if (game.marks.size == 16) { game.full = { t: e, n: game.drawn }; game.cat = null; game.done = true; game.party = true; SFX.win(); say(l.win.replace('{name}', ''), 'ok', 5000); const G = game; setTimeout(() => { if (root && game == G && view == 'play') ending(); }, 900); }
+  if (game.marks.size == 16) { game.full = { t: e, n: game.drawn }; game.cat = null; game.done = true; game.party = true; $('h').hidden = true; SFX.win(); const G = game; setTimeout(() => { if (root && game == G && view == 'play') ending(); }, 900); }
   keep(); cells();
 }
 function ending() {
   const l = L(), f = game.full, nm = opts.name ? ', ' + opts.name : '', el0 = $('e'), last = !room.solo && game.k + 1 >= ROUNDS;
-  el0.innerHTML = `<div class="box"><h2>${esc(f ? fill(l.win, { name: nm }) : l.end)}</h2><p>${esc(f ? fill(l.winT, { n: f.n, t: exact(f.t) }) : fill(l.endT, { n: 16 - game.marks.size }))}</p>${f && !room.solo ? `<p class="dim">${esc(l.cmp)}</p>` : ''}${last ? `<p>${esc(l.last)}</p>` : ''}<p id="xb-n2"></p><div class="row">${room.solo ? btn('solo', l.again) : f ? btn('result', l.res) : ''}${btn('stay', l.stay, 1)}${btn('home', l.exit, 1)}</div><p class="dim" id="xb-n" role="status"></p></div>`;
+  el0.innerHTML = `<div class="box"><h2>${esc(f ? fill(l.win, { name: nm }) : l.end)}</h2><p>${esc(f ? fill(l.winT, { n: f.n, t: exact(f.t) }) : fill(l.endT, { n: 16 - game.marks.size }))}</p>${f && !room.solo ? `<p class="dim">${esc(l.cmp)}</p>` : ''}${last ? `<p>${esc(l.last)}</p>` : ''}<p id="xb-n2"></p><div class="row">${room.solo ? btn('solo', l.again) : f ? btn('result', l.res) : ''}${btn('home', l.exit, 1)}</div><p class="dim" id="xb-n" role="status"></p></div>`;
   el0.hidden = false; el0.querySelector('button').focus({ preventScroll: true });
 }
 function solo() { room = { solo: true, code: '', start: now() + 3500, seed: Math.floor(Math.random() * 2 ** 31), id: Math.floor(Math.random() * 2 ** 31) }; begin(0); }
@@ -241,7 +270,7 @@ async function copy(text) {
   if (!root || view != v || !n.isConnected) return; if (ok) n.textContent = l.copied; else { n.innerHTML = `<label>${esc(l.manual)}<textarea readonly></textarea></label>`; const a = n.querySelector('textarea'); a.value = text; a.focus(); a.select(); }
 }
 function act(a) {
-  const l = L(); if (a == 'home') return home(); if (a == 'make') return make(); if (a == 'join') return join(); if (a == 'solo') return solo(); if (a == 'stay') { $('e').hidden = true; return; }
+  const l = L(); if (a == 'home') return home(); if (a == 'make') return make(); if (a == 'join') return join(); if (a == 'solo') return solo();
   if (a.startsWith('in')) return create(Math.ceil((now() + a.slice(2) * 6e4 - 2e4) / 6e4) * 6e4);
   if (a == 'share') return copy(fill(l.invite, { c: room.code }) + (opts.link ? ' ' + opts.link : ''));
   if (a == 'result') return copy(fill(l.resT, { name: opts.name ? opts.name + ': ' : '', n: game.full.n, t: exact(game.full.t), c: room.code, r: game.k + 1 }) + (game.line ? fill(l.resL, { t: exact(game.line.t) }) : ''));
