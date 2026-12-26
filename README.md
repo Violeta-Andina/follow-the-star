@@ -4,8 +4,8 @@ Un regalo de Navidad interactivo en pixel art, en español e inglés. Una peque�
 
 ## Cómo abrirlo
 
-1. En esta página, toca **Code** y luego **Download ZIP**.
-2. Descomprime el archivo y abre `index.html` en el navegador.
+1. En esta página, tocá **Code** y luego **Download ZIP**.
+2. Descomprimí el archivo y abrí `index.html` en el navegador.
 
 Los archivos `.js` deben quedar en la misma carpeta que `index.html`. No hace falta instalar nada. Con internet se cargan las tipografías de Google Fonts; sin internet, el juego usa las del sistema.
 
@@ -28,7 +28,7 @@ Los archivos `.js` deben quedar en la misma carpeta que `index.html`. No hace fa
 | `cielo-clima.js` | Pronóstico guardado, para unas dos semanas |
 | `herramientas/clima.mjs` | Regenera el pronóstico: `node herramientas/clima.mjs` |
 
-Para escribir las cartas, busca `CARTAS` en `index.html`.
+Para escribir las cartas, buscá `CARTAS` en `index.html`.
 
 ## Privacidad
 
