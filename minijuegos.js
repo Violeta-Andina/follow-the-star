@@ -25,7 +25,7 @@ const TXT = {
       story: 'Decora el arbolito antes de que los gatos te roben los adornos... ¡o lo tumben!',
       how: ['Elige un adorno abajo y toca un punto brillante del árbol.', 'Toca a los gatos para espantarlos. Si uno huye con un adorno, tócalo y lo suelta. El gris gordo necesita dos toques.', 'Con teclado: flechas y Enter para colgar, barra espaciadora para espantar.'],
       star: '¡Ahora la estrella!', shoo: ['¡Miau!', '¡Fsss!', '¡Mrrp!'], back: '¡Recuperado!', grr: '¡Grrr!', stolen: '¡Se lo llevó!', careful: '¡Se cae!',
-      win: '¡Qué lindo quedó{name}!', winT: 'Hasta los gatos se quedaron mirándolo.', lose: '¡Árbol al suelo!', loseT: 'Los gatos dicen que ellos no fueron.', time: 'Tiempo', lost: 'Adornos robados'
+      win: '¡Qué lindo quedó{name}!', winT: 'Hasta los gatos se quedaron mirándolo.', lose: '¡Árbol al suelo!', loseT: 'Los gatos dicen que ellos no fueron. Espanta a los que trepan antes de que se vacíe la barra de equilibrio.', time: 'Tiempo', lost: 'Adornos robados'
     }
   },
   en: {
@@ -43,7 +43,7 @@ const TXT = {
       story: 'Decorate the tree before the cats steal your ornaments... or knock it over!',
       how: ['Pick an ornament below, then tap a glowing spot on the tree.', 'Tap the cats to shoo them. If one runs off with an ornament, tap it to get it back. The chubby grey one takes two taps.', 'On a keyboard: arrows and Enter to hang, space bar to shoo.'],
       star: 'Now the star!', shoo: ['Meow!', 'Hiss!', 'Mrrp!'], back: 'Got it back!', grr: 'Grrr!', stolen: 'Stolen!', careful: "It's falling!",
-      win: 'It looks beautiful{name}!', winT: 'Even the cats stopped to stare.', lose: 'Tree down!', loseT: 'The cats say it was not them.', time: 'Time', lost: 'Ornaments stolen'
+      win: 'It looks beautiful{name}!', winT: 'Even the cats stopped to stare.', lose: 'Tree down!', loseT: 'The cats say it was not them. Shoo the climbers before the balance bar runs out.', time: 'Time', lost: 'Ornaments stolen'
     }
   }
 };
@@ -184,8 +184,12 @@ const HANG = [
   ball('#e2382c', '#97182a', '#ff7a5e', (x, y) => (x == 0 || y == 1 || Math.abs(x) == Math.abs(y - 1)) && Math.hypot(x, y - 1) < 4.6 ? '#fff4e6' : 0),
   ball('#ffb42a', '#c46a18', '#ffe07a', (x, y) => { const z = Math.abs(((x + 20) % 6) - 3); return Math.abs(y - z + 1) < 1 ? '#c8342c' : Math.abs(y - 5) < .6 ? '#fff0b8' : 0; }),
   outline(on(canvas(20, 20), () => { const P = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * (1 - i / 10); P.push([10 + Math.cos(a) * 4.2, 6.5 - Math.sin(a) * 4]); } P.push([14.2, 18]); P.reverse(); for (let i = 0; i < 44; i++) { const t = i / 43 * 22, [x, y] = t < 11.5 ? [14, 18 - t] : (a => [10 + Math.cos(a) * 4.2, 6.5 - Math.sin(a) * 4])((t - 11.5) / 10.5 * Math.PI); const s = (t % 5) < 2.5; R(x - 1.5, y - 1, 3, 2, s ? '#e0302c' : '#fff8ee'); R(x + 1, y - 1, 1, 2, s ? '#9c1c28' : '#d4c8c0'); } R(11, 10, 7, 2, '#2f9a52'); R(10, 9, 3, 4, '#56c070'); R(16, 9, 3, 4, '#1f7a3e'); R(13, 10, 3, 3, '#ffd25e'); })),
-  outline(on(canvas(20, 20), () => { const c = (a, b, x, y) => a + b > .8 ? '#8a4a22' : hash(x, y) > .85 ? '#dc9450' : '#c07636'; el(10, 13, 4.6, 5, c); for (const d of [-1, 1]) { line([[10 + d * 3, 11], [10 + d * 7, 9]], 4, '#c07636'); line([[10 + d * 2, 15], [10 + d * 4, 18]], 4, '#a8622c'); R(10 + d * 7 - 1, 8, 1, 4, '#fff8ea'); R(10 + d * 4 - 2, 18, 4, 1, '#fff8ea'); } el(10, 5.5, 4.7, 4.4, c); R(7, 4, 2, 2, '#2a140c'); R(11, 4, 2, 2, '#2a140c'); R(8, 7, 4, 1, '#fff8ea'); R(7, 6, 1, 1, '#fff8ea'); R(12, 6, 1, 1, '#fff8ea'); R(7, 9, 6, 2, '#e0302c'); R(10, 12, 1, 1, '#fff'); R(10, 14, 1, 1, '#5ee07a'); })),
-  outline(on(canvas(20, 20), () => { R(8, 1, 4, 3, '#ffd25e'); for (let j = 0; j < 13; j++) { const w = j < 3 ? 2.5 + j : j < 9 ? 5 + (j - 3) * .25 : 6.5 + (j - 9) * .5; for (let i = -Math.round(w); i <= w; i++) { const u = i / w; R(10 + i, 3 + j, 1, 1, j == 9 ? '#ffd25e' : u < -.5 ? '#c8f0ff' : u < -.1 ? '#8fd8ff' : u > .6 ? '#2a68a8' : '#58a8e0'); } } R(5, 6, 1, 4, '#fff'); el(10, 17, 2.4, 2, '#ffb42a'); R(9, 16, 1, 1, '#fff2b0'); el(6.5, 3.5, 3, 2, '#e0302c'); el(13.5, 3.5, 3, 2, '#b01c28'); }))];
+  /* galleta de jengibre, a partir de la imagen que eligió Michi */
+  sprite(['..........yy..........', '.........y..y.........', '.........KyyK.........', '.......KKKKKKKK.......', '......KmmccccmmK......', '.....KmccccccccmK.....', '.....KmcwvccwvcmK.....', '.....KmcvwccvwcmK.....', '.....KdccccccccdK.....', '.....KdcwccccwcdK.....', '......KdcwwwwcdK......', '..KKK..KdccccdK..KKK..', '.KmmmKKKmccccmKKKmmmK.', 'KmccwvmmccggccmmvwccmK', 'KmccvwcccggGgcccwvccmK', 'KdmcwvcccgGGgcccvwcmdK', '.KddmmdmccccccmdmmddK.', '..KKKKKdccrrccdKKKKK..', '......KmcrhhrcmK......', '......KmccrrccmK......', '.....KmwvwccwvwmK.....', '.....KmccccccccmK.....', '....KmcccmddmcccmK....', '....KmcccdKKdcccmK....', '...KmcccdK..KdcccmK...', '...KdmcmdK..KdmcmdK...', '....KdddK....KdddK....', '.....KKK......KKK.....'], { K: INK, c: '#c8713f', m: '#b0602f', d: '#83401a', w: '#f6e2d2', v: '#e0a98c', g: '#4fae3c', G: '#6cca54', r: '#b01c20', h: '#d8505a', y: '#ffc23a' }),
+  outline(on(canvas(20, 20), () => { R(8, 1, 4, 3, '#ffd25e'); for (let j = 0; j < 13; j++) { const w = j < 3 ? 2.5 + j : j < 9 ? 5 + (j - 3) * .25 : 6.5 + (j - 9) * .5; for (let i = -Math.round(w); i <= w; i++) { const u = i / w; R(10 + i, 3 + j, 1, 1, j == 9 ? '#ffd25e' : u < -.5 ? '#c8f0ff' : u < -.1 ? '#8fd8ff' : u > .6 ? '#2a68a8' : '#58a8e0'); } } R(5, 6, 1, 4, '#fff'); el(10, 17, 2.4, 2, '#ffb42a'); R(9, 16, 1, 1, '#fff2b0'); el(6.5, 3.5, 3, 2, '#e0302c'); el(13.5, 3.5, 3, 2, '#b01c28'); })),
+  /* Papá Noel saludando, a partir de la imagen que eligió Michi */
+  sprite(['...........yy..........', '..........y..y.........', '...........yy..........', '........KKKKKKK........', '......KKrrrrrrKKK......', '.....KrrhrrRRrrrRK.....', '.....KrhrrrrrrrRRK.....', '....KKKKKKKKKKrRRKK....', '....KwwwwwwwvvKRRKwK...', '.KK.KwwwwwwvvvKRKwvK...', 'KooKKKKKKKKKKKKKKKK....', 'KoooKKswwsswwssvwK.....', 'KoOoK.KsKssKssswwK.....', '.KooK.KssSSSssswwK.....', '.KwwwKKwwSSwwwwwwK.....', '.KwwvKwwwwKKwwwwwvK....', '..KrrKwwwwwwwwwwvvKK...', '..KrrrKwwwwwwwwvvKrrK..', '...KrrKwwwwwwwwvvKrrrK.', '....KrrKwwwwwwvvKrrRrK.', '.....KrrKKwwvvKKrrKRrRK', '.....KrrrrKKKKrrrRKRrRK', '.....KrrrrrwvrrrrRKwwvK', '.....KbbbKyyyyKbbbKwvvK', '.....KbbbKyKKyKbbbKooOK', '.....KrrrKyyyyKrrRKoOOK', '.....KwwwwwwvvvvvvKKKK.', '.....KKKKKKKKKKKKKK....', '......KrrrRKKrrrRK.....', '......KKKKKKKKKKKK.....', '.....KkkkbKKkkkbbK.....', '.....KkbbbKKkbbbbK.....', '......KKKK..KKKKK......'], { K: INK, r: '#cc2222', R: '#8f1518', h: '#ec5a4a', w: '#fbf6ea', v: '#cfc6b8', s: '#eeb08a', S: '#cc6e54', o: '#e8963a', O: '#b8641e', b: '#352c30', k: '#5a4a4e', y: '#ffc23a' })];
+const dangle = (o, x, y) => put(HANG[o], x - (HANG[o].width >> 1), y - (HANG[o].height > 20 ? 14 : 9));
 const TOP = outline(on(canvas(32, 32), () => { for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const a = Math.atan2(x - 15.5, 16.5 - y), k = ((a / TAU * 5 + 10.5) % 1) - .5, r = Math.hypot(x - 15.5, y - 16.5), e = 14.2 * .42 / (.42 + Math.abs(k) * 2 * .58 * 1.6); if (r < e) R(x, y, 1, 1, r < 3 ? '#fffbe4' : k > 0 ? (r > e - 1.6 ? '#c8781c' : '#f0a02e') : r > e - 1.4 ? '#ffd25e' : '#ffec9a'); } }));
 
 /* árbol: ramas por pisos con puntas claras, vetas, sombra y guirnalda */
@@ -241,7 +245,7 @@ function parlor(W2, H2, bx, by, th, half, floor, cy, rad) {
       R(x0 - 12, floor - 3, fw + 24, 10, INK); stone(x0 - 11, floor - 2, fw + 22, 8);
       if (gapL - fw > 60) { const qx = x0 - 26; [[0, 0], [11, 0], [5, -9]].forEach(([a, b]) => { el(qx + a, floor - 2 + b, 6.4, 6.4, INK); el(qx + a, floor - 2 + b, 5.3, 5.3, (u, v) => { const e = Math.hypot(u, v); return e > .8 ? '#5a3420' : (e * 6 | 0) % 2 ? '#d8a870' : '#b8804a'; }); }); }
       const sx = rr(W2 - lx), sw = rr(Math.min(108, gapL * .78)), sh = 166, bx0 = rr(sx - sw / 2), sy = floor - sh; R(bx0 - 5, sy - 5, sw + 10, sh + 7, INK); wood(bx0 - 4, sy - 4, sw + 8, sh + 5, OAK, 7); R(bx0 - 7, sy - 9, sw + 14, 8, INK); wood(bx0 - 6, sy - 8, sw + 12, 6, PINEW, 2);
-      for (let r = 0; r < 4; r++) { const y = sy + 4 + r * 40, hh = 35; R(bx0, y, sw, hh, '#1a0c0a'); for (let i = 0; i < sw; i++) if (hash(i >> 2, r) > .5) R(bx0 + i, y + 2, 1, hh - 2, '#26120e'); wood(bx0 - 1, y + hh, sw + 2, 5, PINEW, r + 9); R(bx0 - 1, y + hh + 4, sw + 2, 1, INK); let x = bx0 + 2, q = 0; const rn = rng(r * 9 + 5); while (x < bx0 + sw - 8) { const w = 4 + (rn() * 4 | 0), h = 19 + rn() * 12 | 0, c = [['#c8342c', '#7a1a20', '#f0705a'], ['#2f8a5a', '#1a5236', '#5ec088'], ['#3a68c8', '#20407e', '#78a0f0'], ['#d8a03a', '#8a5a1c', '#ffd884'], ['#7e48a4', '#4a2668', '#b080d4'], ['#d8ccb4', '#988a70', '#fff8e8']][rn() * 6 | 0]; if (q == 4 + r % 2 && x < bx0 + sw - 34) { const cx = x + 12; if (r == 0) { for (let j = 0; j < 22; j++) { const v = (j % 8 + 2) * .7 + j * .15; R(cx - v, y + hh - 26 + j, v * 2 + 1, 1, j % 8 < 2 ? '#f1f6ff' : j % 8 > 6 ? INK : '#1f7a44'); } R(cx - 1, y + hh - 4, 3, 4, '#6b3a22'); R(cx - 1, y + hh - 29, 3, 3, '#ffd25e'); } else if (r == 1) { el(cx, y + hh - 13, 11, 11, INK); el(cx, y + hh - 13, 9.6, 9.6, (a, b) => b > .35 ? '#eef4ff' : a + b < -.7 ? '#e4f6ff' : '#5a9ad8'); for (let j = 0; j < 10; j++) R(cx - j * .4, y + hh - 19 + j, j * .8 + 1, 1, '#1f7a44'); R(cx - 9, y + hh - 5, 19, 5, INK); R(cx - 8, y + hh - 4, 17, 3, '#a8482c'); } else if (r == 2) { R(cx - 9, y + hh - 24, 19, 24, INK); wood(cx - 8, y + hh - 23, 17, 22, PINEW, 4); R(cx - 5, y + hh - 20, 11, 16, '#8fc8f0'); el(cx, y + hh - 11, 3.4, 3.6, '#f0c090'); R(cx - 4, y + hh - 8, 9, 4, '#c8342c'); R(cx - 3, y + hh - 16, 7, 3, '#4a2614'); } else { R(cx - 8, y + hh - 11, 17, 11, INK); R(cx - 7, y + hh - 10, 15, 9, '#c86a3c'); R(cx - 7, y + hh - 10, 15, 2, '#e8905c'); for (let j = 0; j < 30; j++) R(cx - 11 + hash(j, 3) * 22, y + 7 + hash(j, 4) * 17, 3, 2, ['#1f6a3a', '#3a9a50', '#6cc468'][j % 3]); } x += 26; q++; continue; } if (hash(q, r + 3) > .88) { x += 5; q++; continue; } R(x - 1, y + hh - h - 1, w + 2, h + 1, INK); R(x, y + hh - h, w, h, c[0]); R(x, y + hh - h, 1, h, c[2]); R(x + w - 1, y + hh - h, 1, h, c[1]); R(x, y + hh - h + 4, w, 1, c[2]); R(x, y + hh - 6, w, 2, c[2]); x += w + 1; q++; } }
+      for (let r = 0; r < 4; r++) { const y = sy + 4 + r * 40, hh = 35; R(bx0, y, sw, hh, '#1a0c0a'); for (let i = 0; i < sw; i++) if (hash(i >> 2, r) > .5) R(bx0 + i, y + 2, 1, hh - 2, '#26120e'); wood(bx0 - 1, y + hh, sw + 2, 5, PINEW, r + 9); R(bx0 - 1, y + hh + 4, sw + 2, 1, INK); let x = bx0 + 2, q = 0; const rn = rng(r * 9 + 5); while (x < bx0 + sw - 8) { const w = 4 + (rn() * 4 | 0), h = 19 + rn() * 12 | 0, c = [['#c8342c', '#7a1a20', '#f0705a'], ['#2f8a5a', '#1a5236', '#5ec088'], ['#3a68c8', '#20407e', '#78a0f0'], ['#d8a03a', '#8a5a1c', '#ffd884'], ['#7e48a4', '#4a2668', '#b080d4'], ['#d8ccb4', '#988a70', '#fff8e8']][rn() * 6 | 0]; if (q == 4 + r % 2 && x < bx0 + sw - 34) { const cx = x + 12; if (r == 0) { for (let j = 0; j < 22; j++) { const v = (j % 8 + 2) * .7 + j * .15; R(cx - v, y + hh - 26 + j, v * 2 + 1, 1, j % 8 < 2 ? '#f1f6ff' : j % 8 > 6 ? INK : '#1f7a44'); } R(cx - 1, y + hh - 4, 3, 4, '#6b3a22'); R(cx - 1, y + hh - 29, 3, 3, '#ffd25e'); } else if (r == 1) { el(cx, y + hh - 13, 11, 11, INK); el(cx, y + hh - 13, 9.6, 9.6, (a, b) => b > .35 ? '#eef4ff' : a + b < -.7 ? '#e4f6ff' : '#5a9ad8'); for (let j = 0; j < 10; j++) R(cx - j * .4, y + hh - 19 + j, j * .8 + 1, 1, '#1f7a44'); R(cx - 9, y + hh - 5, 19, 5, INK); R(cx - 8, y + hh - 4, 17, 3, '#a8482c'); } else if (r == 2) { R(cx - 12, y + hh - 27, 25, 27, INK); wood(cx - 11, y + hh - 26, 23, 25, PINEW, 4); R(cx - 11, y + hh - 26, 23, 1, '#ffd884'); R(cx - 9, y + hh - 24, 19, 21, INK); g.drawImage(PORTRAIT, cx - 8, y + hh - 23); } else { R(cx - 8, y + hh - 11, 17, 11, INK); R(cx - 7, y + hh - 10, 15, 9, '#c86a3c'); R(cx - 7, y + hh - 10, 15, 2, '#e8905c'); for (let j = 0; j < 30; j++) R(cx - 11 + hash(j, 3) * 22, y + 7 + hash(j, 4) * 17, 3, 2, ['#1f6a3a', '#3a9a50', '#6cc468'][j % 3]); } x += 26; q++; continue; } if (hash(q, r + 3) > .88) { x += 5; q++; continue; } R(x - 1, y + hh - h - 1, w + 2, h + 1, INK); R(x, y + hh - h, w, h, c[0]); R(x, y + hh - h, 1, h, c[2]); R(x + w - 1, y + hh - h, 1, h, c[1]); R(x, y + hh - h + 4, w, 1, c[2]); R(x, y + hh - 6, w, 2, c[2]); x += w + 1; q++; } }
     } else { /* en vertical: dos cuadros y un farol sobre la ventana */
       const top = cy - rad - 14; if (top > 78) { const y = 34 + (top - 78) * .35; [[bx - 86, 0], [bx + 46, 1]].forEach(([x, k]) => { R(x - 1, y - 1, 42, 36, INK); wood(x, y, 40, 34, PINEW, k + 3); R(x + 4, y + 4, 32, 26, INK); if (k) { R(x + 5, y + 5, 30, 24, '#1a2a6a'); for (let i = 0; i < 12; i++) R(x + 6 + hash(i, 1) * 27, y + 6 + hash(i, 2) * 13, 1, 1, '#fff'); R(x + 5, y + 22, 30, 7, '#e4ecfa'); pine(x + 13, y + 26, 16); pine(x + 28, y + 27, 13); R(x + 18, y + 8, 5, 5, '#ffe9a0'); } else { R(x + 5, y + 5, 30, 24, '#c84a3a'); g.drawImage(KITTY[1].head, x, y + 1, 40, 34); R(x, y, 40, 3, '#c89058'); R(x, y + 31, 40, 3, '#74482a'); R(x, y, 4, 34, '#a06a3e'); R(x + 36, y, 4, 34, '#74482a'); } }); R(bx - 1, 0, 2, y - 2, INK); R(bx - 9, y - 4, 19, 30, INK); R(bx - 8, y - 3, 17, 4, '#6e4a22'); R(bx - 6, y + 2, 13, 19, '#ffc84a'); R(bx - 3, y + 6, 7, 13, '#fff0b0'); R(bx, y + 1, 1, 20, '#6e4a22'); R(bx - 8, y + 21, 17, 4, '#6e4a22'); glow(bx, y + 11, 26, '#ffd98a', .2); } }
     /* regalos al pie */
@@ -304,7 +308,7 @@ function TreesGame(T, ui) {
     shots = []; bombs = []; foes = []; boss = null; dir = 1; fy = 12; fireT = 2;
     cols = W > 240 ? clamp(Math.floor(W * .6 / 27), 6, 10) : 5;
     pop(T.waves[wave], W / 2, H * .5, '#ffd25e', 1.8); gap = 1.2;
-    if (wave == 2) { boss = { hp: 28, max: 28, x: W / 2, y: -70, hit: 0, ph: 0, ghost: 28 }; }
+    if (wave == 2) { boss = { hp: 32, max: 32, x: W / 2, y: -70, hit: 0, ph: 0, ghost: 32 }; }
     else { const rows = wave ? 4 : 3; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) foes.push({ r, c, k: (rows - 1 - r + wave) % 3 }); fx = (W - fw()) / 2; }
     hud();
   }
@@ -323,15 +327,15 @@ function TreesGame(T, ui) {
     gifts = gifts.filter(p => !p.got && p.y < H);
     if (gap <= 0) {
       if (foes.length) {
-        const live = foes.length / (cols * (wave ? 4 : 3)); fx += dir * dt * (13 + wave * 6 + (1 - live) * 26) * clamp(W / 220, 1, 2);
+        const live = foes.length / (cols * (wave ? 4 : 3)); fx += dir * dt * (16 + wave * 8 + (1 - live) * 32) * clamp(W / 220, 1, 2);
         let a = 1e9, b = -1e9, low = 0; for (const f of foes) { const [px, y] = foePos(f); a = Math.min(a, px); b = Math.max(b, px + 15); low = Math.max(low, y + 17); }
         if ((dir > 0 && b > W - 3) || (dir < 0 && a < 3)) { dir *= -1; fy += H > W ? 8 : 6; }
         if (low > py() - 4) { fy = 12; hurt(); }
-        fireT -= dt; if (fireT <= 0) { fireT = (wave ? .95 : 1.35) * (.6 + Math.random() * .8); const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); bombs.push({ x: px + 7, y: y + 14, vy: 58 + wave * 12, k: f.k }); }
+        fireT -= dt; if (fireT <= 0) { fireT = (wave ? .8 : 1.1) * (.6 + Math.random() * .8); const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); const vy = 64 + wave * 14, aim = Math.random() < (wave ? .5 : .3); /* algunos apuntan hacia Santa */ bombs.push({ x: px + 7, y: y + 14, vy, vx: aim ? clamp((x - px - 7) / Math.max(20, py() - y) * vy, -34, 34) : 0, k: f.k }); }
       }
       if (boss) {
         const e = boss.hp / boss.max; boss.y += (27 - boss.y) * Math.min(1, dt * 1.6); boss.ph += dt * (.7 + (1 - e) * .5); /* la fase se acumula: cambiar la velocidad no lo hace saltar */ boss.x = W / 2 + Math.sin(boss.ph) * (W / 2 - 34); boss.ghost += (boss.hp - boss.ghost) * Math.min(1, dt * 3); boss.hit -= dt;
-        fireT -= dt; if (fireT <= 0) { fireT = 1 + e * .8; for (const v of [-26, 0, 26]) bombs.push({ x: boss.x + v * .5, y: boss.y + 60, vx: v, vy: 66, k: rr(v / 26) + 1 }); }
+        fireT -= dt; if (fireT <= 0) { fireT = 1.4 + e * .4; /* con poca vida lanza cinco adornos en abanico */ for (const v of e > .4 ? [-26, 0, 26] : [-52, -26, 0, 26, 52]) bombs.push({ x: boss.x + v * .5, y: boss.y + 60, vx: v, vy: 72, k: (rr(v / 26) + 4) % 3 }); }
       }
     }
     for (const s of shots) {
@@ -383,11 +387,13 @@ function TreesGame(T, ui) {
 /* =====================================================================
    2. DECORA EL ARBOLITO (CON GATOS)
    ===================================================================== */
-const SPOTS = [[0, .2], [-.42, .35], [.4, .34], [-.62, .51], [0, .48], [.6, .5], [-.72, .67], [-.24, .65], [.27, .66], [.74, .68], [-.76, .84], [-.38, .83], [.03, .82], [.42, .84], [.78, .85]];
+const SPOTS = [[0, .195], [-.4, .325], [.4, .32], [-.6, .46], [0, .44], [.6, .455], [-.72, .595], [-.25, .575], [.25, .58], [.72, .6], [-.78, .725], [-.4, .71], [0, .7], [.4, .71], [.78, .73], [-.78, .845], [-.4, .84], [0, .83], [.4, .84], [.78, .845]];
+/* retrato del gato gris, en la biblioteca */
+const PORTRAIT = sprite(['bbbbbbbbbbbbbbbbb', 'bbKKbbbbbbbbbKKbb', 'bKgGKbbbbbbbKGgKb', 'bKgpGKKKKKKKGpgKb', 'bKgpGGDGDGDGGpgKb', 'bKGGGGDGDGDGGGGKb', 'bKGLGGGGGGGGGLGKb', 'KGGLLGGGGGGGLLGGK', 'KGKKKGGGGGGGKKKGK', 'KGKyKyGGGGGyKyKGK', 'KGyyKyGGGGGyKyyGK', 'KDGGGGLwwwLGGGGDK', 'KKKGGwwpppwwGGKKK', 'KGGGwwwwKwwwwGGGK', 'bKDGwwKKwKKwwGDKb', 'bbKDGwwwwwwwGDKbb', 'bbbKRRRRyRRRRKbbb', 'bbKRrrrryrrrrRKbb', 'bKGGGLwwwwwLGGGKb'], { b: '#a8433a', K: INK, g: '#6f7890', G: '#949db4', D: '#5a627a', L: '#c4cbdc', w: '#f4f1ea', p: '#ee9aa4', y: '#ffd25e', R: '#8f1518', r: '#d8342c' });
 let room = {};
 function CatsGame(T, ui) {
-  let t = 0, slots = SPOTS.map(([a, b]) => ({ a, b, o: -1, by: null })), star = 0, sel = 0, cool = HANG.map(() => 0), cats = [], next = 3, tilt = 0, side = 1, lost = 0, fell = 0, won = 0, cur = 0, kb = false, warn = 0, bg, tree, th, half, bx, by, wy, rad, fl, fire, last = '';
-  const COOL = 7.5;
+  let t = 0, slots = SPOTS.map(([a, b]) => ({ a, b, o: -1, by: null })), star = 0, sel = 0, cool = HANG.map(() => 0), cats = [], next = 3, tilt = 0, side = 1, lost = 0, fell = 0, won = 0, big = 0, cur = 0, kb = false, warn = 0, bg, tree, th, half, bx, by, wy, rad, fl, fire, last = '';
+  const COOL = 9, N = HANG.length;
   const lean = () => fell ? 0 : (tilt / 100) ** 1.3 * .34 * side + (tilt > 4 ? Math.sin(t * 7) * .025 * tilt / 100 : 0);
   const at = (a, b) => { const y = by - th + b * th, w = half * Math.pow(Math.max(.02, b), .85); return [bx + a * w + lean() * (by - y), y]; };
   const topPos = () => at(0, .01);
@@ -398,12 +404,20 @@ function CatsGame(T, ui) {
   }
   const hung = () => slots.filter(s => s.o >= 0).length;
   function hud() { const h = `${hung()}/${slots.length}`; ui.hud({ mid: h, tilt }); ui.tray({ cool: cool.map(c => c / COOL), sel, star: star == 1 }); }
-  function autoSel() { if (cool[sel] <= 0) return; let b = sel; for (let i = 1; i <= 5; i++) if (cool[(sel + i) % 5] <= 0) { b = (sel + i) % 5; break; } sel = b; }
+  function autoSel() { if (cool[sel] <= 0) return; let b = sel; for (let i = 1; i <= N; i++) if (cool[(sel + i) % N] <= 0) { b = (sel + i) % N; break; } sel = b; }
+  const level = () => hung() * 15 / slots.length; /* la dificultad crece con lo lleno que está el árbol, no con la cantidad de lugares */
   function spawn() {
     const free = slots.filter(s => s.o >= 0 && !s.by), climbers = cats.filter(c => c.k == 'climb' && c.m != 'flee').length;
-    const n = hung();
+    const n = level();
     if (free.length && (Math.random() < .6 || climbers > 1)) { const s = free[Math.random() * free.length | 0], v = n > 3 && Math.random() < .4 ? 1 : 0, c = { k: 'thief', v, s, m: 'peek', t: 0, d: s.a > 0 ? 1 : -1, wait: Math.max(1.5, 2.7 - n * .07) * (v ? .8 : 1) }; s.by = c; cats.push(c); }
     else { const d = Math.random() < .5 ? -1 : 1, v = n > 4 && Math.random() < .28 ? 2 : Math.random() < .3 ? 1 : 0; if (climbers && cats.some(c => c.k == 'climb' && c.d == d && c.m != 'flee')) return; cats.push({ k: 'climb', v, hp: v == 2 ? 2 : 1, d, m: 'run', x: d < 0 ? -14 : W + 14, y: by + 4, t: 0, b: .5 + Math.random() * .2 }); }
+  }
+  /* el gato gris entra seguro a la mitad y dos veces hacia el final */
+  const BIG = [.4, .7, .9];
+  function bigCat() {
+    if (big >= BIG.length || hung() < slots.length * BIG[big]) return;
+    const d = [-1, 1].find(d => !cats.some(c => c.k == 'climb' && c.d == d && c.m != 'flee')); if (!d) return;
+    big++; cats.push({ k: 'climb', v: 2, hp: 2, d, m: 'run', x: d < 0 ? -14 : W + 14, y: by + 4, t: 0, b: .5 + Math.random() * .2 });
   }
   const catPos = c => {
     if (c.k == 'thief' && c.m == 'peek') { const [x, y] = at(c.s.a, c.s.b); return [x, y - 9]; }
@@ -430,15 +444,15 @@ function CatsGame(T, ui) {
   }
   function putStar() { star = 2; won = 2.6; SFX.win(); for (const c of cats) { if (c.m == 'peek') c.s.by = null; if (c.m != 'flee') { const [x, y] = catPos(c); c.x = x; c.y = y + 5; c.vy = -40; c.m = 'flee'; } } const [x, y] = topPos(); burst(x, y, [...LIGHTS, '#fff'], 40, 100); tilt = 0; hud(); }
   function step(dt) {
-    t += dt; warn -= dt; for (let i = 0; i < 5; i++) cool[i] = Math.max(0, cool[i] - dt); for (const s of slots) if (s.pop > 0) s.pop -= dt;
+    t += dt; warn -= dt; for (let i = 0; i < N; i++) cool[i] = Math.max(0, cool[i] - dt); for (const s of slots) if (s.pop > 0) s.pop -= dt;
     if (star != 1) autoSel();
     if (fell) { fell += dt; if (fell > 2.3) { fell = -1; ui.lose(); fell = 9; } }
     if (won) { won -= dt; if (Math.random() < dt * 9) burst(bx + (Math.random() - .5) * half * 2, by - Math.random() * th, LIGHTS, 6, 50); if (won <= 0) { won = 1e9; ui.win(null, { time: t, lost }); } }
-    if (!fell && !won) { next -= dt; if (next <= 0) { const n = hung(), act = cats.filter(c => c.m != 'flee').length; if (act < (n < 4 ? 1 : n < 10 ? 2 : 3)) spawn(); next = Math.max(1.1, 2.8 - n * .11) * (.75 + Math.random() * .5); } }
+    if (!fell && !won) { bigCat(); next -= dt; if (next <= 0) { const n = level(), act = cats.filter(c => c.m != 'flee').length; if (act < (n < 4 ? 1 : n < 10 ? 2 : 3)) spawn(); next = Math.max(1.3, 3 - n * .11) * (.75 + Math.random() * .5); } }
     let pull = 0, w = 0;
     for (const c of cats) {
       c.t += dt; if (c.hurt > 0) c.hurt -= dt;
-      if (c.m == 'run') { const goal = bx + c.d * half * .92; c.x += -c.d * (c.v == 1 ? 85 : c.v == 2 ? 50 : 66) * dt; if ((c.x - goal) * c.d < 0) { c.m = 'jump'; c.t = 0; c.x0 = c.x; } }
+      if (c.m == 'run') { const goal = bx + c.d * half * .92; c.x += -c.d * (c.v == 1 ? 85 : c.v == 2 ? 62 : 66) * dt; if ((c.x - goal) * c.d < 0) { c.m = 'jump'; c.t = 0; c.x0 = c.x; } }
       else if (c.m == 'jump') { const k = Math.min(1, c.t / .45), [x, y] = at(c.d * 1.02, c.b); c.x = c.x0 + (x - c.x0) * k; c.y = by + 4 + (y - by - 4) * k - Math.sin(k * Math.PI) * 14; if (k >= 1) { c.m = 'cling'; c.t = 0; } }
       else if (c.m == 'cling') { pull += c.d; w += c.v == 2 ? 1.6 : 1; }
       else if (c.m == 'peek' && c.t > c.wait && !fell) { const [x, y] = catPos(c); c.o = c.s.o; c.s.o = -1; if (star == 1) star = 0; lost++; c.m = 'flee'; c.x = x; c.y = y + 5; c.vy = -60; SFX.steal(); pop(T.stolen, x, y - 10, '#ff9a8a'); hud(); }
@@ -446,7 +460,7 @@ function CatsGame(T, ui) {
     }
     cats = cats.filter(c => !c.gone);
     if (!fell && !won) {
-      if (w) { if (pull) { const d = Math.sign(pull); if (tilt < 8) side = d; } tilt += dt * (5 + w * 7.5); } else tilt -= dt * 13;
+      if (w) { if (pull) { const d = Math.sign(pull); if (tilt < 8) side = d; } tilt += dt * (4 + w * 5.8); } else tilt -= dt * 14;
       tilt = clamp(tilt, 0, 100); if (tilt > 65 && warn <= 0) { warn = 1.6; pop(T.careful, bx, by - th * .5, '#ff9a8a'); beep(300, 260, .12); }
       if (tilt >= 100) { fell = .01; SFX.fall(); shake = 1; for (const c of cats) { const [x, y] = catPos(c); c.x = x; c.y = y + 5; c.vy = -60; c.m = 'flee'; } }
     }
@@ -454,7 +468,7 @@ function CatsGame(T, ui) {
   }
   /* todo el dibujo va en el lienzo doble: las posiciones del juego se multiplican por 2 */
   const at2 = (a, b) => { const [x, y] = at(a, b); return [x * 2, y * 2]; };
-  function ornament(s, x, y) { const wob = s.by && s.by.m == 'peek' && s.by.t > .5 ? Math.sin(t * 22) * 3 : 0; put(HANG[s.o], x - 10 + wob, y - 9 + (s.pop > 0 ? -4 : 0)); }
+  function ornament(s, x, y) { const wob = s.by && s.by.m == 'peek' && s.by.t > .5 ? Math.sin(t * 22) * 3 : 0; dangle(s.o, x + wob, y + (s.pop > 0 ? -4 : 0)); }
   function flame(x, y, h, i) { const f = Math.sin(t * 9 + i) * 1.2; glow(x, y - h * .5, 9, '#ffb84a', .14); for (let j = 0; j < h; j++) { const w = Math.sin((j + 1) / (h + 1) * Math.PI) * 1.8; R(x - w + f * j / h, y - j, w * 2 + 1, 1, j < 2 ? '#5ab0ff' : j > h * .7 ? '#ff9a2e' : '#ffe27a'); } }
   function draw() { g.save(); g.scale(.5, .5); draw2(); g.restore(); }
   function draw2() {
@@ -491,7 +505,7 @@ function CatsGame(T, ui) {
       else if (c.y >= by - 3 || c.m == 'jump') drawRun(c);
     }
   }
-  function drawRun(c) { const d = c.m == 'flee' ? c.d : -c.d, f = (c.t * (c.v == 1 ? 16 : 12) | 0) % 4, x = c.x * 2, y = c.y * 2; if (c.y > by) { g.globalAlpha = .28; el(x, y + 2, 22, 4, '#1a0508'); g.globalAlpha = 1; } put(KITTY[c.v || 0].run[f][d > 0 ? 0 : 1], x - 30, y - 33); if (c.o != null) put(HANG[c.o], x + (d > 0 ? 18 : -38), y - 24); }
+  function drawRun(c) { const d = c.m == 'flee' ? c.d : -c.d, f = (c.t * (c.v == 1 ? 16 : 12) | 0) % 4, x = c.x * 2, y = c.y * 2; if (c.y > by) { g.globalAlpha = .28; el(x, y + 2, 22, 4, '#1a0508'); g.globalAlpha = 1; } put(KITTY[c.v || 0].run[f][d > 0 ? 0 : 1], x - 30, y - 33); if (c.o != null) dangle(c.o, x + (d > 0 ? 28 : -28), y - 15); }
   layout(); setTimeout(hud);
   return {
     layout, step, draw, short: 150, cursor: 'pointer', tray: true, move() {}, up() {}, release() {},
@@ -506,7 +520,7 @@ function CatsGame(T, ui) {
       if (!d) return false;
       if (k == ' ') { kb = true; const m = c => c.m == 'peek' ? c.wait - c.t : c.o != null ? .5 : c.m == 'cling' ? 1 : 5, c = cats.filter(c => !c.scared).sort((a, b) => m(a) - m(b))[0]; if (c && !won && !fell) shoo(c); return true; }
       if (k == 'Enter') { kb = true; if (won || fell) return true; if (star == 1) putStar(); else if (slots[cur].o < 0) hang(slots[cur]); return true; }
-      if (/^[1-5]$/.test(k)) { this.pick(k - 1); return true; }
+      if (/^[1-6]$/.test(k)) { this.pick(k - 1); return true; }
       const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; if (!v) return false; kb = true;
       const [x, y] = at(slots[cur].a, slots[cur].b); let b = cur, bd = 1e9; slots.forEach((s, i) => { const [a, c] = at(s.a, s.b), along = (a - x) * v[0] + (c - y) * v[1], off = Math.abs((a - x) * v[1]) + Math.abs((c - y) * v[0]); if (i != cur && along > 3 && along + off * 2 < bd) { bd = along + off * 2; b = i; } }); cur = b; return true;
     },
@@ -526,6 +540,7 @@ const CSS = `
 #xg-hearts{display:flex;gap:4px}#xg-hearts img{width:22px;height:20px}
 #xg-mid{white-space:nowrap}#xg-score{color:#ffd25e;margin-left:auto;font-variant-numeric:tabular-nums}
 #xg-tilt{flex:1;max-width:220px;display:flex;align-items:center;gap:8px;margin-left:auto;font:20px/1 "VT323",monospace}
+@media(max-width:360px){#xg-tilt span{display:none}}
 #xg-tilt i{flex:1;height:16px;border:3px solid #f4efe2;background:#070a1f}#xg-tilt b{display:block;height:100%;width:100%;background:#8dff7a}
 #xg-stage{position:relative;overflow:hidden}
 #xg canvas.xg-cv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;touch-action:none}
@@ -535,7 +550,7 @@ const CSS = `
 #xg-snd[aria-pressed=false]{opacity:.5;text-decoration:line-through}
 #xg-tray{display:flex;justify-content:center;gap:8px;padding:8px 10px max(8px,env(safe-area-inset-bottom));background:#121638;border-top:3px solid #1c2250}
 #xg-tray button{position:relative;width:60px;height:56px;padding:0;display:grid;place-items:center;background:#262c5e;box-shadow:none;border:3px solid #3d4590;overflow:hidden}
-#xg-tray button[aria-pressed=true]{border-color:#ffd25e;background:#3d4590}#xg-tray img{width:40px;height:40px}
+#xg-tray button[aria-pressed=true]{border-color:#ffd25e;background:#3d4590}#xg-tray img{width:40px;height:40px;object-fit:contain}@media(max-width:430px){#xg-tray{gap:5px}#xg-tray button{flex:0 1 60px;min-width:0}}
 #xg-tray u{position:absolute;inset:auto 0 0;height:0;background:#070a1fcc}
 #xg-tray.n{animation:xgn .25s}@keyframes xgn{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 #xg-card{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#070a1fb0;overflow:auto}
@@ -547,6 +562,7 @@ const CSS = `
 #xg-card .r{display:flex;flex-wrap:wrap;gap:10px}
 @media(max-width:420px){#xg header{gap:7px;font-size:11px}}
 @media(max-height:460px){#xg-card>div{padding:12px 16px;width:min(680px,100%)}#xg-card h2{margin-bottom:6px}#xg-card ul{gap:3px;margin-bottom:8px}#xg-card p{margin-bottom:6px}#xg-tray{padding-block:4px}#xg-tray button{height:46px}}
+#xg-card.k .r{animation:xgk 1.1s steps(1)}@keyframes xgk{0%{opacity:.35}99%{opacity:.35}}
 @media(prefers-reduced-motion:reduce){#xg-tray.n{animation:none}}`;
 const url = c => c.toDataURL(), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let root = null, game = null, kind = '', opts = {}, mode = 'card', raf = 0, last = 0, ro = null, prev = null, inerted = [], card = null;
@@ -572,7 +588,11 @@ const ui = {
 };
 function best(s) { let b = s; try { b = Math.max(s, +localStorage.getItem('xg-best') || 0); localStorage.setItem('xg-best', b); } catch (e) {} return b; }
 
+/* al terminar, la tarjeta espera un momento: así un toque que iba para un gato no aprieta "Volver" */
+let lockT = 0;
+const locked = () => performance.now() < lockT;
 function show(c) {
+  if (c != card) lockT = c.m == 'win' || c.m == 'lose' ? performance.now() + 1100 : 0;
   card = c; mode = 'card'; game.release(); const l = L(), T = l[kind], el = $('card'); let h = '';
   const btn = (a, t, ghost) => `<button type="button" data-a="${a}"${ghost ? ' class="g"' : ''}>${esc(t)}</button>`;
   if (c.m == 'intro') {
@@ -583,11 +603,12 @@ function show(c) {
     const win = c.m == 'win', S0 = tint(STAR, '#3d4590');
     h = `${win ? `<div class="s" role="img" aria-label="${c.stars}/3">${[1, 2, 3].map(i => `<img alt="" src="${url(i <= c.stars ? STAR : S0)}">`).join('')}</div>` : ''}<h2>${esc((win ? T.win : T.lose).replace('{name}', c.nm || ''))}</h2><p>${esc(win ? T.winT : T.loseT)}</p>${c.extra() ? `<p>${esc(c.extra())}</p>` : ''}<div class="r">${!win && kind == 'trees' ? btn('retry', l.retry) : btn('again', l.again)}${btn('exit', l.exit, 1)}</div>`;
   }
-  el.innerHTML = `<div>${h}</div>`; el.hidden = false; el.className = c.m == 'win' ? 'w' : ''; el.querySelector('button').focus({ preventScroll: true });
+  el.innerHTML = `<div>${h}</div>`; el.hidden = false; el.className = (c.m == 'win' ? 'w' : '') + (locked() ? ' k' : ''); el.querySelector('button').focus({ preventScroll: true });
 }
 function play() { card = null; mode = 'play'; $('card').hidden = true; root.focus({ preventScroll: true }); last = performance.now(); }
 function fresh() { parts = []; pops = []; shake = 0; game = (kind == 'trees' ? TreesGame : CatsGame)(L()[kind], ui); $('cv').style.cursor = game.cursor; }
 function act(a) {
+  if (locked()) return;
   if (a == 'exit') return close();
   if (a == 'again') { fresh(); } if (a == 'retry') { parts = []; pops = []; game.retry(); }
   play();
@@ -629,7 +650,7 @@ function open(k, o = {}) {
   $('tray').addEventListener('click', e => { const b = e.target.closest('button'); if (b && mode == 'play') { game.pick(+b.dataset.i); root.focus({ preventScroll: true }); } });
   $('x').addEventListener('click', () => close());
   $('snd').addEventListener('click', () => { mute = !mute; try { localStorage.setItem('xg-mute', mute ? '1' : '0'); } catch (e) {} $('snd').setAttribute('aria-pressed', !mute); if (mode == 'play') root.focus(); });
-  root.addEventListener('keydown', e => { e.stopPropagation(); audio(); if (e.key == 'Escape') { mode == 'play' ? pause() : close(); return; } if (mode == 'play' && e.target == root && game.key(e.key.length == 1 ? e.key.toLowerCase() : e.key, true)) e.preventDefault(); });
+  root.addEventListener('keydown', e => { e.stopPropagation(); audio(); if (e.key == 'Escape') { mode == 'play' ? pause() : locked() || close(); return; } if (mode == 'play' && e.target == root && game.key(e.key.length == 1 ? e.key.toLowerCase() : e.key, true)) e.preventDefault(); });
   root.addEventListener('keyup', e => { e.stopPropagation(); if (mode == 'play') game.key(e.key.length == 1 ? e.key.toLowerCase() : e.key, false); });
   document.addEventListener('visibilitychange', hidden); addEventListener('blur', blur);
   game = null; size(); fresh(); ro = new ResizeObserver(size); ro.observe($('stage')); show({ m: 'intro' }); last = performance.now(); raf = requestAnimationFrame(frame);
