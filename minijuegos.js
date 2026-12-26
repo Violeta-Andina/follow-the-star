@@ -317,16 +317,17 @@ function CatsGame(T, ui) {
     const [x, y] = catPos(c); SFX.shoo(); pop(T.shoo[Math.random() * 3 | 0], x, y - 12); burst(x, y, ['#fff', '#8fd5ff', '#ffd25e'], 8, 45);
     if (c.k == 'thief') { if (c.m == 'peek') c.s.by = null; else if (c.o != null) { c.s.o < 0 ? (c.s.o = c.o) : 0; c.s.by = null; c.o = null; lost--; pop(T.back, x, y - 22, '#8dff7a'); SFX.hang(); } }
     if (c.m != 'flee') { c.x = x; c.y = y + 5; c.vy = c.y < by - 4 ? -70 : 0; c.d = c.k == 'thief' ? (x > bx ? 1 : -1) : c.d; }
-    c.m = 'flee'; c.scared = 1; hud();
+    c.m = 'flee'; c.scared = 1; checkStar(); hud();
   }
+  /* la estrella aparece siempre que el árbol esté completo, también si el último adorno se recuperó de un gato */
+  function checkStar() { if (star || won || fell || hung() < slots.length) return; star = 1; const [a, b] = topPos(); pop(T.star, a, b + 26, '#ffd25e', 1.8); next = Math.min(next, .4); }
   function hang(s) {
     if (won || fell) return;
     if (star == 1) return;
     if (cool[sel] > 0) { autoSel(); if (cool[sel] > 0) { ui.nudge(); return; } }
     s.o = sel; s.pop = .3; cool[sel] = COOL; autoSel(); SFX.hang(); const [x, y] = at(s.a, s.b); burst(x, y, ['#ffe9a0', '#fff'], 7, 35);
     if (kb && hung() < slots.length) { let bd = 1e9; slots.forEach((e, i) => { const [a, b] = at(e.a, e.b), d = Math.hypot(a - x, b - y); if (e.o < 0 && d < bd) { bd = d; cur = i; } }); }
-    if (hung() == slots.length) { star = 1; const [a, b] = topPos(); pop(T.star, a, b + 26, '#ffd25e', 1.8); next = Math.min(next, .4); }
-    hud();
+    checkStar(); hud();
   }
   function putStar() { star = 2; won = 2.6; SFX.win(); for (const c of cats) { if (c.m == 'peek') c.s.by = null; if (c.m != 'flee') { const [x, y] = catPos(c); c.x = x; c.y = y + 5; c.vy = -40; c.m = 'flee'; } } const [x, y] = topPos(); burst(x, y, [...LIGHTS, '#fff'], 40, 100); tilt = 0; hud(); }
   function step(dt) {
@@ -381,8 +382,8 @@ function CatsGame(T, ui) {
     down(x, y) {
       kb = false; if (won || fell) return; let best = null, bd = 17;
       for (const c of cats) if (!c.scared) { const [a, b] = catPos(c), d = Math.hypot(a - x, (b - y) * .85); if (d < bd) { bd = d; best = c; } }
-      if (best) return shoo(best);
-      if (star == 1) { const [a, b] = topPos(); if (Math.hypot(a - x, b - y) < 18) putStar(); return; }
+      const [sx, sy] = topPos(), sd = Math.hypot(sx - x, sy - y); if (star == 1 && sd < 18 && sd <= bd) return putStar();
+      if (best) return shoo(best); if (star == 1) return;
       let s0 = null; bd = 13; for (const s of slots) if (s.o < 0) { const [a, b] = at(s.a, s.b), d = Math.hypot(a - x, b - y); if (d < bd) { bd = d; s0 = s; } } if (s0) hang(s0);
     },
     key(k, d) {
