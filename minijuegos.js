@@ -11,21 +11,21 @@
 /* ---------- textos ---------- */
 const TXT = {
   es: {
-    start: 'Jugar', again: 'Otra vez', retry: 'Seguir desde aquí', exit: 'Volver', close: 'Cerrar', sound: 'Sonido', paused: 'Pausa', resume: 'Continuar',
+    start: 'Jugar', again: 'Otra vez', retry: 'Seguir desde acá', exit: 'Volver', close: 'Cerrar', sound: 'Sonido', paused: 'Pausa', resume: 'Continuar',
     lives: 'Vidas', score: 'Puntos', best: 'Récord', wave: 'Ronda', tilt: 'Equilibrio', hung: 'Adornos',
     trees: {
-      name: 'Santa y los arbolitos',
-      story: 'Unos arbolitos traviesos se robaron los regalos. ¡Recupéralos con la varita de Santa!',
-      how: ['Desliza el dedo o mueve el ratón para volar. Mantén presionado para disparar.', 'Con teclado: flechas y barra espaciadora.', 'Esquiva las esferas y atrapa los regalos que caen: traen sorpresas. Los arbolitos nevados necesitan dos disparos.'],
+      name: 'Papá Noel y los arbolitos',
+      story: 'Unos arbolitos traviesos se robaron los regalos. ¡Recuperalos con la varita de Papá Noel!',
+      how: ['Deslizá el dedo o mové el mouse para volar. Mantené apretado para disparar.', 'Con teclado: flechas y barra espaciadora.', 'Esquivá las bolitas y agarrá los regalos que caen: traen sorpresas. Los arbolitos nevados necesitan dos disparos.'],
       waves: ['Ronda 1', 'Ronda 2', '¡Arbolitos nevados!', '¡El Gran Abeto!'], triple: '¡Disparo triple!', heart: '¡Una vida!', pts: '+50',
-      win: '¡Regalos a salvo{name}!', winT: 'Los arbolitos prometieron portarse bien.', lose: '¡Uy, qué porrazo!', loseT: 'Los renos ya se sacudieron la nieve. ¿Lo intentamos de nuevo?'
+      win: '¡Regalos a salvo{name}!', winT: 'Los arbolitos prometieron portarse bien.', lose: '¡Uy, qué porrazo!', loseT: 'Los renos ya se sacudieron la nieve. ¿Probamos de nuevo?'
     },
     cats: {
       name: 'Gatos al ataque',
-      story: 'Decora el arbolito antes de que los gatos te roben los adornos... ¡o lo tumben!',
-      how: ['Elige un adorno abajo y toca un punto brillante del árbol.', 'Toca a los gatos para espantarlos. Si uno huye con un adorno, tócalo y lo suelta. El gris gordo necesita dos toques.', 'Con teclado: flechas y Enter para colgar, barra espaciadora para espantar.'],
+      story: 'Decorá el arbolito antes de que los gatos te roben los adornos... ¡o lo tiren!',
+      how: ['Elegí un adorno abajo y tocá un punto brillante del árbol.', 'Tocá a los gatos para espantarlos. Si uno se escapa con un adorno, tocalo y lo suelta. El gris gordo necesita dos toques.', 'Con teclado: flechas y Enter para colgar, barra espaciadora para espantar.'],
       star: '¡Ahora la estrella!', shoo: ['¡Miau!', '¡Fsss!', '¡Mrrp!'], back: '¡Recuperado!', grr: '¡Grrr!', stolen: '¡Se lo llevó!', careful: '¡Se cae!', leap: '¡MIAUUU!', thud: '¡PUM!',
-      win: '¡Qué lindo quedó{name}!', winT: 'Hasta los gatos se quedaron mirándolo.', lose: '¡Árbol al suelo!', loseT: 'Los gatos dicen que ellos no fueron. Espanta a los que trepan antes de que se vacíe la barra de equilibrio.', time: 'Tiempo', lost: 'Adornos robados'
+      win: '¡Qué lindo quedó{name}!', winT: 'Hasta los gatos se quedaron mirándolo.', lose: '¡Se cayó el árbol!', loseT: 'Los gatos dicen que ellos no fueron. Espantá a los que trepan antes de que se vacíe la barra de equilibrio.', time: 'Tiempo', lost: 'Adornos robados'
     }
   },
   en: {
@@ -34,14 +34,14 @@ const TXT = {
     trees: {
       name: 'Santa vs. the little trees',
       story: "Some naughty little trees stole the presents. Win them back with Santa's wand!",
-      how: ['Slide your finger or move the mouse to fly. Press and hold to shoot.', 'On a keyboard: arrow keys and space bar.', 'Dodge the baubles and catch the falling gifts: they hold surprises. Snowy trees take two shots.'],
+      how: ['Slide your finger or move the mouse to fly. Press and hold to shoot.', 'On a keyboard: arrow keys and space bar.', 'Dodge the ornaments and catch the falling gifts: they hold surprises. Snowy trees take two shots.'],
       waves: ['Round 1', 'Round 2', 'Snowy trees!', 'The Great Fir!'], triple: 'Triple shot!', heart: 'Extra life!', pts: '+50',
       win: 'Presents saved{name}!', winT: 'The little trees promised to behave.', lose: 'Ouch, what a bump!', loseT: 'The reindeer have shaken off the snow. Shall we try again?'
     },
     cats: {
       name: 'Cats on the attack',
       story: 'Decorate the tree before the cats steal your ornaments... or knock it over!',
-      how: ['Pick an ornament below, then tap a glowing spot on the tree.', 'Tap the cats to shoo them. If one runs off with an ornament, tap it to get it back. The chubby grey one takes two taps.', 'On a keyboard: arrows and Enter to hang, space bar to shoo.'],
+      how: ['Pick an ornament below, then tap a glowing spot on the tree.', 'Tap the cats to shoo them. If one runs off with an ornament, tap it to get it back. The chubby gray one takes two taps.', 'On a keyboard: arrows and Enter to hang, space bar to shoo.'],
       star: 'Now the star!', shoo: ['Meow!', 'Hiss!', 'Mrrp!'], back: 'Got it back!', grr: 'Grrr!', stolen: 'Stolen!', careful: "It's falling!", leap: 'MEOOOW!', thud: 'THUD!',
       win: 'It looks beautiful{name}!', winT: 'Even the cats stopped to stare.', lose: 'Tree down!', loseT: 'The cats say it was not them. Shoo the climbers before the balance bar runs out.', time: 'Time', lost: 'Ornaments stolen'
     }
@@ -685,5 +685,5 @@ function close(quiet) {
 /* cambia de idioma con un juego abierto */
 function setLang(l) { opts.lang = l; if (root) { labels(); game.relabel(L()[kind]); if (card) show(card); } }
 
-window.XmasGames = { open, close, setLang, names: l => ({ trees: TXT[l].trees.name, cats: TXT[l].cats.name }), get game() { return game; }, art: { sprite, bigTree, SANTA, DEER, FOES, CAT_SIT, CAT_HEAD, ORN, STAR, GREENS } };
+window.XmasGames = { open, close, setLang, names: l => ({ trees: TXT[l].trees.name, cats: TXT[l].cats.name }), get game() { return game; }, art: { sprite, canvas, on, outline, el, R, line, wood, put, hash, rng, HANG, KITTY, TOP, PORTRAIT, GIFTS, SNOWY, bigTree, SANTA, DEER, FOES, CAT_SIT, CAT_HEAD, ORN, STAR, GREENS } };
 })();

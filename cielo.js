@@ -6,9 +6,9 @@
 (() => {
 'use strict';
 const TXT = {
-  es: { title: 'Tu cielo y el mío', ask: '¿Desde qué ciudad miras el cielo?', ph: 'Escribe tu ciudad', go: 'Comparar', priv: 'Tu ciudad se busca dentro de esta página: no se guarda ni se envía a nadie.',
-    homeAsk: 'Ciudad de {h} (solo mientras preparamos el regalo)', none: 'No encuentro esa ciudad. Prueba con una más grande que esté cerca.', loading: 'Mirando el cielo...', fail: 'No se pudo cargar la lista de ciudades. Inténtalo de nuevo.',
-    you: 'Tú', guess: '¿Dónde hace más frío ahora mismo?',
+  es: { title: 'Tu cielo y el mío', ask: '¿Desde qué ciudad mirás el cielo?', ph: 'Escribí tu ciudad', go: 'Comparar', priv: 'Tu ciudad se busca dentro de esta página: no se guarda ni se envía a nadie.',
+    homeAsk: 'Ciudad de {h} (solo mientras preparamos el regalo)', none: 'No encuentro esa ciudad. Probá con una más grande que esté cerca.', loading: 'Mirando el cielo...', fail: 'No se pudo cargar la lista de ciudades. Probá de nuevo.',
+    you: 'Vos', guess: '¿Dónde hace más frío ahora mismo?',
     noTS: 'sin pronóstico',
     exit: 'Volver', src: 'Temperatura según el pronóstico de Open-Meteo', near: 'aprox.' },
   en: { title: 'Your sky and mine', ask: 'Which city are you looking at the sky from?', ph: 'Type your city', go: 'Compare', priv: 'Your city is looked up inside this page: it is never saved or sent to anyone.',
