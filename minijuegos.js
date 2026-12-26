@@ -24,7 +24,7 @@ const TXT = {
       name: 'Gatos al ataque',
       story: 'Decora el arbolito antes de que los gatos te roben los adornos... ¡o lo tumben!',
       how: ['Elige un adorno abajo y toca un punto brillante del árbol.', 'Toca a los gatos para espantarlos. Si uno huye con un adorno, tócalo y lo suelta. El gris gordo necesita dos toques.', 'Con teclado: flechas y Enter para colgar, barra espaciadora para espantar.'],
-      star: '¡Ahora la estrella!', shoo: ['¡Miau!', '¡Fsss!', '¡Mrrp!'], back: '¡Recuperado!', grr: '¡Grrr!', stolen: '¡Se lo llevó!', careful: '¡Se cae!',
+      star: '¡Ahora la estrella!', shoo: ['¡Miau!', '¡Fsss!', '¡Mrrp!'], back: '¡Recuperado!', grr: '¡Grrr!', stolen: '¡Se lo llevó!', careful: '¡Se cae!', leap: '¡MIAUUU!', thud: '¡PUM!',
       win: '¡Qué lindo quedó{name}!', winT: 'Hasta los gatos se quedaron mirándolo.', lose: '¡Árbol al suelo!', loseT: 'Los gatos dicen que ellos no fueron. Espanta a los que trepan antes de que se vacíe la barra de equilibrio.', time: 'Tiempo', lost: 'Adornos robados'
     }
   },
@@ -42,7 +42,7 @@ const TXT = {
       name: 'Cats on the attack',
       story: 'Decorate the tree before the cats steal your ornaments... or knock it over!',
       how: ['Pick an ornament below, then tap a glowing spot on the tree.', 'Tap the cats to shoo them. If one runs off with an ornament, tap it to get it back. The chubby grey one takes two taps.', 'On a keyboard: arrows and Enter to hang, space bar to shoo.'],
-      star: 'Now the star!', shoo: ['Meow!', 'Hiss!', 'Mrrp!'], back: 'Got it back!', grr: 'Grrr!', stolen: 'Stolen!', careful: "It's falling!",
+      star: 'Now the star!', shoo: ['Meow!', 'Hiss!', 'Mrrp!'], back: 'Got it back!', grr: 'Grrr!', stolen: 'Stolen!', careful: "It's falling!", leap: 'MEOOOW!', thud: 'THUD!',
       win: 'It looks beautiful{name}!', winT: 'Even the cats stopped to stare.', lose: 'Tree down!', loseT: 'The cats say it was not them. Shoo the climbers before the balance bar runs out.', time: 'Time', lost: 'Ornaments stolen'
     }
   }
@@ -268,7 +268,7 @@ function beep(f, f2, d, type = 'square', vol = .05, at = 0) {
 const tune = (ns, st = .1) => ns.forEach((n, i) => beep(n, n, st * 1.5, 'square', .045, i * st));
 const SFX = {
   shot: () => beep(900, 1500, .07, 'square', .018), pop: () => beep(420, 90, .16, 'triangle', .09), hurt: () => beep(240, 50, .4, 'sawtooth', .06), gift: () => tune([784, 988, 1319], .06),
-  hang: () => tune([1047, 1568], .05), shoo: () => beep(880, 330, .18, 'triangle', .1), steal: () => beep(500, 200, .3), fall: () => beep(300, 40, .8, 'sawtooth', .07),
+  hang: () => tune([1047, 1568], .05), shoo: () => beep(880, 330, .18, 'triangle', .1), steal: () => beep(500, 200, .3), leap: () => { beep(420, 980, .22, 'sawtooth', .05); beep(980, 380, .35, 'sawtooth', .05, .2); }, thud: () => { beep(130, 38, .3, 'triangle', .16); beep(90, 40, .2, 'square', .05); }, fall: () => beep(300, 40, .8, 'sawtooth', .07),
   win: () => tune([659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659].map(n => n || 30), .13), lose: () => tune([392, 330, 262], .18)
 };
 
@@ -414,14 +414,21 @@ function CatsGame(T, ui) {
     const free = slots.filter(s => s.o >= 0 && !s.by), climbers = cats.filter(c => c.k == 'climb' && c.m != 'flee').length;
     const n = level();
     if (free.length && (Math.random() < .6 || climbers > 1)) { const s = free[Math.random() * free.length | 0], v = n > 3 && Math.random() < .4 ? 1 : 0, c = { k: 'thief', v, s, m: 'peek', t: 0, d: s.a > 0 ? 1 : -1, wait: Math.max(1.5, 2.7 - n * .07) * (v ? .8 : 1) }; s.by = c; cats.push(c); }
-    else { const d = Math.random() < .5 ? -1 : 1, v = n > 4 && Math.random() < .28 ? 2 : Math.random() < .3 ? 1 : 0; if (climbers && cats.some(c => c.k == 'climb' && c.d == d && c.m != 'flee')) return; cats.push({ k: 'climb', v, hp: v == 2 ? 2 : 1, d, m: 'run', x: d < 0 ? -14 : W + 14, y: by + 4, t: 0, b: .5 + Math.random() * .2 }); }
+    else { const d = Math.random() < .5 ? -1 : 1, v = n > 4 && Math.random() < .18 ? 2 : Math.random() < .3 ? 1 : 0; if (!sideFree(d)) return; if (v == 2) return leap(d); cats.push({ k: 'climb', v, hp: v == 2 ? 2 : 1, d, m: 'run', x: d < 0 ? -14 : W + 14, y: by + 4, t: 0, b: .5 + Math.random() * .2 }); }
   }
-  /* el gato gris entra seguro a la mitad y dos veces hacia el final */
-  const BIG = [.4, .7, .9];
-  function bigCat() {
-    if (big >= BIG.length || hung() < slots.length * BIG[big]) return;
-    const d = [-1, 1].find(d => !cats.some(c => c.k == 'climb' && c.d == d && c.m != 'flee')); if (!d) return;
-    big++; cats.push({ k: 'climb', v: 2, hp: 2, d, m: 'run', x: d < 0 ? -14 : W + 14, y: by + 4, t: 0, b: .5 + Math.random() * .2 });
+  /* los grises no caminan: vuelan de un salto desde el borde y sacuden el árbol al caer. Cada vez vienen más seguido, y al final de a dos */
+  const BIG = [[.25, 1], [.45, 1], [.6, 1], [.75, 2], [.9, 2]];
+  let due = 0, dueT = 0;
+  const sideFree = d => !cats.some(c => c.k == 'climb' && c.d == d && c.m != 'flee');
+  function leap(d) {
+    const [tx] = at(d * 1.02, .6); SFX.leap();
+    cats.push({ k: 'climb', v: 2, hp: 2, d, m: 'jump', fly: 1, dur: .7, arc: 34, x0: d < 0 ? -16 : W + 16, x: d < 0 ? -16 : W + 16, y0: by - th * .12, y: by - th * .12, t: 0, b: .5 + Math.random() * .22 });
+    pop(T.leap, d < 0 ? Math.max(30, tx * .4) : Math.min(W - 30, W - (W - tx) * .4), by - th * .62, '#ffd25e', .8);
+  }
+  function bigCat(dt) {
+    if (big < BIG.length && hung() >= slots.length * BIG[big][0]) due += BIG[big++][1];
+    dueT -= dt; if (!due || dueT > 0) return;
+    const d = [side, -side].find(sideFree); if (!d) return; due--; dueT = .7; next = Math.max(next, 1.5); leap(d);
   }
   const catPos = c => {
     if (c.k == 'thief' && c.m == 'peek') { const [x, y] = at(c.s.a, c.s.b); return [x, y - 9]; }
@@ -452,19 +459,19 @@ function CatsGame(T, ui) {
     if (star != 1) autoSel();
     if (fell) { fell += dt; if (fell > 2.3) { fell = -1; ui.lose(); fell = 9; } }
     if (won) { won -= dt; if (Math.random() < dt * 9) burst(bx + (Math.random() - .5) * half * 2, by - Math.random() * th, LIGHTS, 6, 50); if (won <= 0) { won = 1e9; ui.win(null, { time: t, lost }); } }
-    if (!fell && !won) { bigCat(); next -= dt; if (next <= 0) { const n = level(), act = cats.filter(c => c.m != 'flee').length; if (act < (n < 4 ? 1 : n < 10 ? 2 : 3)) spawn(); next = Math.max(1.3, 3 - n * .11) * (.75 + Math.random() * .5); } }
+    if (!fell && !won) { bigCat(dt); next -= dt; if (next <= 0) { const n = level(), act = cats.filter(c => c.m != 'flee').length; if (act < (n < 4 ? 1 : n < 10 ? 2 : 3)) spawn(); next = Math.max(1.3, 3 - n * .11) * (.75 + Math.random() * .5); } }
     let pull = 0, w = 0;
     for (const c of cats) {
       c.t += dt; if (c.hurt > 0) c.hurt -= dt;
-      if (c.m == 'run') { const goal = bx + c.d * half * .92; c.x += -c.d * (c.v == 1 ? 85 : c.v == 2 ? 62 : 66) * dt; if ((c.x - goal) * c.d < 0) { c.m = 'jump'; c.t = 0; c.x0 = c.x; } }
-      else if (c.m == 'jump') { const k = Math.min(1, c.t / .45), [x, y] = at(c.d * 1.02, c.b); c.x = c.x0 + (x - c.x0) * k; c.y = by + 4 + (y - by - 4) * k - Math.sin(k * Math.PI) * 14; if (k >= 1) { c.m = 'cling'; c.t = 0; } }
-      else if (c.m == 'cling') { pull += c.d; w += c.v == 2 ? 1.6 : 1; }
+      if (c.m == 'run') { const goal = bx + c.d * half * .92; c.x += -c.d * (c.v == 1 ? 85 : 66) * dt; if ((c.x - goal) * c.d < 0) { c.m = 'jump'; c.t = 0; c.x0 = c.x; } }
+      else if (c.m == 'jump') { const k = Math.min(1, c.t / (c.dur || .45)), [x, y] = at(c.d * 1.02, c.b), y0 = c.y0 || by + 4; c.x = c.x0 + (x - c.x0) * k; c.y = y0 + (y - y0) * k - Math.sin(k * Math.PI) * (c.arc || 14); if (k >= 1) { c.m = 'cling'; c.t = 0; if (c.fly && !fell && !won) { if (tilt < 8) side = c.d; tilt = Math.min(92, tilt + 8); shake = 1; SFX.thud(); pop(T.thud, x, y - 20, '#ff9a8a'); burst(x, y, ['#2f8f4e', '#8fdc5e', '#ffd25e', '#fff'], 18, 70); for (const o of slots) if (o.o >= 0) o.pop = .25; } } }
+      else if (c.m == 'cling') { pull += c.d; w += c.v == 2 ? 1.3 : 1; }
       else if (c.m == 'peek' && c.t > c.wait && !fell) { const [x, y] = catPos(c); c.o = c.s.o; c.s.o = -1; if (star == 1) star = 0; lost++; c.m = 'flee'; c.x = x; c.y = y + 5; c.vy = -60; SFX.steal(); pop(T.stolen, x, y - 10, '#ff9a8a'); hud(); }
       else if (c.m == 'flee') { if (c.y < by + 4 || c.vy < 0) { c.vy += 260 * dt; c.y = Math.min(by + 4, c.y + c.vy * dt); c.x += c.d * 25 * dt; } else c.x += c.d * (c.o != null ? 52 : 95) * dt; if (c.x < -16 || c.x > W + 16) { c.gone = 1; if (c.s && c.s.by == c) c.s.by = null; } }
     }
     cats = cats.filter(c => !c.gone);
     if (!fell && !won) {
-      if (w) { if (pull) { const d = Math.sign(pull); if (tilt < 8) side = d; } tilt += dt * (4 + w * 5.8); } else tilt -= dt * 14;
+      if (w) { if (pull) { const d = Math.sign(pull); if (tilt < 8) side = d; } tilt += dt * (4 + w * 5.8); } else tilt -= dt * 20;
       tilt = clamp(tilt, 0, 100); if (tilt > 65 && warn <= 0) { warn = 1.6; pop(T.careful, bx, by - th * .5, '#ff9a8a'); beep(300, 260, .12); }
       if (tilt >= 100) { fell = .01; SFX.fall(); shake = 1; for (const c of cats) { const [x, y] = catPos(c); c.x = x; c.y = y + 5; c.vy = -60; c.m = 'flee'; } }
     }
@@ -508,6 +515,13 @@ function CatsGame(T, ui) {
       else if (c.m == 'cling') { const [x, y] = catPos(c).map(v => v * 2), sw = rr(Math.sin(t * (c.hurt > 0 ? 40 : 7)) * 2); g.save(); if (c.d < 0) { g.translate(rr(x) * 2, 0); g.scale(-1, 1); } put(K.sit, x - 22 + (c.hurt > 0 ? sw : 0), y - 35 + sw); g.restore(); if (c.v == 2) for (let i = 0; i < c.hp; i++) { R(x - 7 + i * 8, y - 42, 6, 6, INK); R(x - 6 + i * 8, y - 41, 4, 4, '#ffd25e'); } }
       else if (c.y >= by - 3 || c.m == 'jump') drawRun(c);
     }
+    alarm();
+  }
+  /* el borde late en rojo cuando el árbol está por caer */
+  function alarm() {
+    if (tilt < 50 || fell || won) return; const q = (tilt - 50) / 50, n = 5, z = 5; g.save(); g.fillStyle = '#ff2a2a';
+    for (let i = 0; i < n; i++) { g.globalAlpha = (RM ? .5 : .55 + .45 * Math.sin(t * (6 + q * 5))) * (.2 + q * .4) * (1 - i / n); const o = i * z; g.fillRect(o, o, W * 2 - o * 2, z); g.fillRect(o, H * 2 - o - z, W * 2 - o * 2, z); g.fillRect(o, o + z, z, H * 2 - o * 2 - z * 2); g.fillRect(W * 2 - o - z, o + z, z, H * 2 - o * 2 - z * 2); }
+    g.restore();
   }
   function drawRun(c) { const d = c.m == 'flee' ? c.d : -c.d, f = (c.t * (c.v == 1 ? 16 : 12) | 0) % 4, x = c.x * 2, y = c.y * 2; if (c.y > by) { g.globalAlpha = .28; el(x, y + 2, 22, 4, '#1a0508'); g.globalAlpha = 1; } put(KITTY[c.v || 0].run[f][d > 0 ? 0 : 1], x - 30, y - 33); if (c.o != null) dangle(c.o, x + (d > 0 ? 28 : -28), y - 15); }
   layout(); setTimeout(hud);
