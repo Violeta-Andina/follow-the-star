@@ -291,9 +291,9 @@ function drawFx() {
    1. SANTA Y LOS ARBOLITOS
    ===================================================================== */
 function TreesGame(T, ui) {
-  let t = 0, x, tx, hp = 3, score = 0, wave = 0, foes = [], fx = 0, fy = 0, dir = 1, cols = 5, shots = [], bombs = [], gifts = [], cd = 0, fireT = 1.5, inv = 0, triple = 0, boss = null, gap = 0, over = 0, bg, held = false, keys = {}, vx = 0;
+  let t = 0, x, tx, hp = 3, score = 0, wave = 0, foes = [], fx = 0, fy = 0, dir = 1, cols = 5, shots = [], bombs = [], gifts = [], cd = 0, fireT = 1.5, inv = 0, triple = 0, boss = null, gap = 0, over = 0, bg, held = false, keys = {}, vx = 0, trot = 0;
   const BOSS = 3, LV = [0, 1, 1.2, 2], rows = () => wave == 0 || (wave == 2 && W > H) ? 3 : 4, py = () => H - 45, sp = () => Math.min(27, W * .8 / cols), fw = () => (cols - 1) * sp() + 15;
-  const boSpr = [], foePos = f => [fx + f.c * sp() + (f.r % 2 ? 3 : 0), fy + f.r * 22 + Math.abs(Math.sin(t * 5 + f.c)) * -1.5];
+  const boSpr = [], foePos = f => [fx + f.c * sp() + (f.r % 2 ? 3 : 0), fy + f.r * 22 + Math.abs(Math.sin(trot * 5 + f.c)) * -1.5];
   function layout() {
     boSpr[0] = bigTree(66, 27, GREENS, 3); boSpr[1] = tint(boSpr[0], '#ffffff');
     bg = on(canvas(W, H), () => {
@@ -330,11 +330,12 @@ function TreesGame(T, ui) {
     gifts = gifts.filter(p => !p.got && p.y < H);
     if (gap <= 0) {
       if (foes.length) {
-        const live = foes.length / (cols * rows()); fx += dir * dt * (16 + LV[wave] * 8 + (1 - live) * 32) * clamp(W / 220, 1, 2);
+        /* cuantos menos quedan, más rápido corren; los últimos van a toda carrera */
+        const gone = 1 - foes.length / (cols * rows()), v = 18 + LV[wave] * 9 + gone * 48 + gone ** 4 * 60; trot += dt * v / 22; fx += dir * dt * v * clamp(W / 220, 1, 1.6);
         let a = 1e9, b = -1e9, low = 0; for (const f of foes) { const [px, y] = foePos(f); a = Math.min(a, px); b = Math.max(b, px + 15); low = Math.max(low, y + 17); }
         if ((dir > 0 && b > W - 3) || (dir < 0 && a < 3)) { dir *= -1; fy += H > W ? 8 : 5; }
         if (low > py() - 4) { fy = 12; hurt(); }
-        fireT -= dt; if (fireT <= 0) { fireT = (wave ? .88 : 1.15) * (.6 + Math.random() * .8); const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); const vy = 64 + LV[wave] * 14, aim = Math.random() < (wave ? .4 : .25); /* algunos apuntan hacia Santa */ bombs.push({ x: px + 7, y: y + 14, vy, vx: aim ? clamp((x - px - 7) / Math.max(20, py() - y) * vy, -34, 34) : 0, k: f.k }); }
+        fireT -= dt; if (fireT <= 0) { fireT = (wave ? .88 : 1.15) * (1 - gone * .25) * (.6 + Math.random() * .8); const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); const vy = 64 + LV[wave] * 14, aim = Math.random() < (wave ? .4 : .25); /* algunos apuntan hacia Santa */ bombs.push({ x: px + 7, y: y + 14, vy, vx: aim ? clamp((x - px - 7) / Math.max(20, py() - y) * vy, -34, 34) : 0, k: f.k }); }
       }
       if (boss) {
         const e = boss.hp / boss.max; boss.y += (27 - boss.y) * Math.min(1, dt * 1.6); boss.ph += dt * (.7 + (1 - e) * .5); /* la fase se acumula: cambiar la velocidad no lo hace saltar */ boss.x = W / 2 + Math.sin(boss.ph) * (W / 2 - 34); boss.ghost += (boss.hp - boss.ghost) * Math.min(1, dt * 3); boss.hit -= dt;
@@ -355,7 +356,7 @@ function TreesGame(T, ui) {
     g.drawImage(bg, 0, 0);
     const r = rng(3); for (let i = 0; i < W * H / 900; i++) { const v = 3 + r() * 9, a = ((r() * W - (RM ? 0 : t * v)) % W + W) % W, b = r() * H * .82; g.globalAlpha = .35 + .65 * Math.abs(Math.sin(t * 1.4 + i)); R(a, b, 1, 1, i % 6 ? '#cfe0ff' : '#ffe9a0'); } g.globalAlpha = 1;
     for (const p of gifts) { g.globalAlpha = .25; R(p.x - 3, p.y - 17, 7, 13, '#8fe0ff'); g.globalAlpha = 1; put(GIFTS[p.k], p.x - 4, p.y - 4); }
-    for (const f of foes) { const [px, y] = foePos(f); put((f.ice ? SNOWY : FOES)[f.k][(t * 3 + f.c | 0) % 2], px, y); }
+    for (const f of foes) { const [px, y] = foePos(f); put((f.ice ? SNOWY : FOES)[f.k][(trot * 3 + f.c | 0) % 2], px, y); }
     if (boss) {
       const s = boSpr[0], x0 = boss.x - (s.width >> 1), y0 = boss.y; put(s, x0, y0); if (boss.hit > 0) { g.globalAlpha = .4; put(boSpr[1], x0, y0); g.globalAlpha = 1; } put(STAR, boss.x - 6, y0 - 7);
       for (let i = 0; i < 14; i++) { const v = .25 + hash(i, 5) * .6; R(boss.x + (hash(i, 9) - .5) * 44 * v, y0 + v * 56, 2, 2, LIGHTS[(i + (t * 3 | 0)) % 5]); }
