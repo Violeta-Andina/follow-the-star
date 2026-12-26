@@ -310,13 +310,13 @@ function TreesGame(T, ui) {
     shots = []; bombs = []; foes = []; boss = null; dir = 1; fy = 8; fireT = 2;
     cols = W > 240 ? clamp(Math.floor(W * .6 / 27), 6, 10) : 5;
     pop(T.waves[wave], W / 2, H * .5, '#ffd25e', 1.8); gap = 1.4;
-    if (wave == BOSS) { boss = { hp: 28, max: 28, x: W / 2, y: -70, hit: 0, ph: 0, ghost: 28 }; }
+    if (wave == BOSS) { boss = { hp: 49, max: 49, x: W / 2, y: -70, hit: 0, ph: 0, ghost: 49 }; }
     else { const n = rows(); for (let r = 0; r < n; r++) for (let c = 0; c < cols; c++) foes.push({ r, c, k: (n - 1 - r + wave) % 3, ice: wave == 2 && (r + c) % 3 == 0 }); fx = (W - fw()) / 2; }
     hud();
   }
   function hud() { ui.hud({ hearts: hp, mid: `${TXT[ui.lang()].wave} ${wave + 1}/${BOSS + 1}`, score }); }
   function hurt() { if (inv > 0 || over) return; hp--; inv = 1.8; shake = 1; SFX.hurt(); burst(x, py() + 5, ['#ff4d4d', '#fff', '#ffd25e'], 20); if (hp <= 0) over = 1.1; hud(); }
-  function drop(px, y, force) { if (!force && Math.random() > .2) return; const z = Math.random(); gifts.push({ x: px, y, k: hp < 3 && z < .3 ? 'heart' : z < .62 ? 'triple' : 'pts' }); }
+  function drop(px, y, force) { if (!force && Math.random() > .2) return; const z = Math.random(); gifts.push({ x: px, y, k: hp < 3 && z < (force ? .45 : .3) ? 'heart' : z < .62 ? 'triple' : 'pts' }); }
   function step(dt) {
     t += dt; cd -= dt; inv -= dt; triple -= dt; gap -= dt;
     if (over) { over -= dt; if (over <= 0) { over = 0; hp > 0 ? ui.win(score) : ui.lose(score); } return; }
@@ -338,14 +338,14 @@ function TreesGame(T, ui) {
         fireT -= dt; if (fireT <= 0) { fireT = (wave ? .6 : .8) * (1 - gone * .25) * (.6 + Math.random() * .8); for (let q = wave && foes.length > 4 && Math.random() < .35 ? 2 : 1; q--;) { const f = foes[Math.random() * foes.length | 0], [px, y] = foePos(f); const vy = 68 + LV[wave] * 15, aim = Math.random() < (wave ? .5 : .35); /* algunos apuntan hacia Santa */ bombs.push({ x: px + 7, y: y + 14, vy, vx: aim ? clamp((x - px - 7) / Math.max(20, py() - y) * vy, -34, 34) : 0, k: f.k }); } }
       }
       if (boss) {
-        const e = boss.hp / boss.max; boss.y += (27 - boss.y) * Math.min(1, dt * 1.6); boss.ph += dt * (.7 + (1 - e) * .5); /* la fase se acumula: cambiar la velocidad no lo hace saltar */ boss.x = W / 2 + Math.sin(boss.ph) * (W / 2 - 34); boss.ghost += (boss.hp - boss.ghost) * Math.min(1, dt * 3); boss.hit -= dt;
-        fireT -= dt; if (fireT <= 0) { fireT = 1.7 + e * .4; /* con poca vida lanza cinco adornos en abanico */ for (const v of e > .4 ? [-26, 0, 26] : [-52, -26, 0, 26, 52]) bombs.push({ x: boss.x + v * .5, y: boss.y + 60, vx: v, vy: 72, k: (rr(v / 26) + 4) % 3 }); }
+        const e = boss.hp / boss.max; boss.y += (27 - boss.y) * Math.min(1, dt * 1.6); boss.ph += dt * (.7 + (1 - e) * (W > 240 ? .8 : 1)) * (W > 240 ? 1 : 1.25); /* la fase se acumula: cambiar la velocidad no lo hace saltar */ boss.x = W / 2 + Math.sin(boss.ph) * (W / 2 - 34); boss.ghost += (boss.hp - boss.ghost) * Math.min(1, dt * 3); boss.hit -= dt;
+        fireT -= dt; if (fireT <= 0) { fireT = 1.7 + e * .4; /* con poca vida lanza cinco adornos en abanico */ for (const v of e > .3 ? [-26, 0, 26] : [-52, -26, 0, 26, 52]) bombs.push({ x: boss.x + v * .5, y: boss.y + 60, vx: v, vy: 72, k: (rr(v / 26) + 4) % 3 }); }
       }
     }
     for (const s of shots) {
       for (const f of foes) { const [px, y] = foePos(f); if (!f.dead && s.x > px - 1 && s.x < px + 16 && s.y > y && s.y < y + 16) { s.y = -9; if (f.ice) { f.ice = false; beep(700, 420, .08, 'triangle', .07); burst(px + 7, y + 6, ['#ffffff', '#cfe2ff'], 9, 40); break; } f.dead = 1; score += 10; SFX.pop(); burst(px + 7, y + 8, [TP[f.k].L, TP[f.k].m, '#ffd25e', '#fff']); drop(px + 7, y + 8); hud(); break; } }
       if (boss && s.y > boss.y && s.y < boss.y + 56 && Math.abs(s.x - boss.x) < 4 + (s.y - boss.y) * .42) {
-        s.y = -9; boss.hp--; boss.hit = .08; score += 5; SFX.pop(); burst(s.x, boss.y + 45, ['#6cc02c', '#ffd25e'], 5); if (boss.hp % 8 == 0 && boss.hp) drop(boss.x, boss.y + 50, true); hud();
+        const was = boss.hp; s.y = -9; boss.hp = Math.max(0, boss.hp - (s.vx ? .5 : 1)); /* los disparos laterales del triple pegan la mitad */ boss.hit = .08; score += 5; SFX.pop(); burst(s.x, boss.y + 45, ['#6cc02c', '#ffd25e'], 5); if (boss.hp && Math.ceil(boss.hp / 7) < Math.ceil(was / 7)) drop(boss.x, boss.y + 50, true); hud();
         if (boss.hp <= 0) { score += 200 + hp * 100; for (let i = 0; i < 6; i++) burst(boss.x + (Math.random() - .5) * 44, boss.y + 10 + Math.random() * 45, [...LIGHTS, '#fff'], 16, 95); shake = 1; boss = null; over = 1.6; inv = 9; bombs = []; hud(); break; }
       }
     }
@@ -385,7 +385,7 @@ function TreesGame(T, ui) {
     key(k, d) { if (k == 'ArrowLeft' || k == 'a') keys.l = d; else if (k == 'ArrowRight' || k == 'd') keys.r = d; else if (k == ' ' || k == 'ArrowUp') keys.f = d; else return false; return true; },
     release() { held = false; keys = {}; }, relabel(n) { T = n; hud(); },
     retry() { hp = 3; score = Math.floor(score / 2); inv = 1; over = 0; gifts = []; startWave(); },
-    get state() { return { hp, score, wave, foes, boss, x, bombs, foePos }; }
+    get state() { return { hp, score, wave, foes, boss, x, bombs, gifts, foePos }; }
   };
 }
 
